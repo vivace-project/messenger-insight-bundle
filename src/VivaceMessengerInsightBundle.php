@@ -427,7 +427,9 @@ final class VivaceMessengerInsightBundle extends AbstractBundle
                 UtcDateTimeMsType::NAME => UtcDateTimeMsType::class,
                 UtcDateTimeSecondType::NAME => UtcDateTimeSecondType::class,
             ]],
-            'orm' => ['entity_managers' => [$entityManager => ['mappings' => ['VivaceMessengerInsight' => [
+            // named after the bundle, so that DoctrineBundle's auto_mapping does not map the bundle a second time
+            // with the conventional prefix of a bundle (Vivace\MessengerInsightBundle\Entity)
+            'orm' => ['entity_managers' => [$entityManager => ['mappings' => ['VivaceMessengerInsightBundle' => [
                 'type' => 'xml',
                 'dir' => $this->getPath().'/config/doctrine',
                 'prefix' => 'Vivace\MessengerInsightBundle',

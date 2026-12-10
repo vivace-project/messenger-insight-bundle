@@ -59,6 +59,15 @@ final class BundleConfigurationTest extends InsightTestCase
         self::assertFalse($this->container()->has('cache.messenger_insight.reports'), 'no report pool prepended when disabled');
     }
 
+    public function testTheMappingWorksWithTheAutoMappingOfDoctrine(): void
+    {
+        // auto_mapping is on in a new Symfony application: the bundle must not be mapped a second time
+        $this->bootApp(['extensions' => ['doctrine' => ['orm' => ['auto_mapping' => true]]]]);
+        $em = $this->service('doctrine.orm.default_entity_manager');
+        \assert($em instanceof EntityManagerInterface);
+        self::assertSame('messenger_execution', $em->getClassMetadata(Execution::class)->getTableName());
+    }
+
     public function testAdminDisabledLeavesTheCoreIntact(): void
     {
         $this->bootApp(['insight' => ['admin' => ['enabled' => false]]]);
