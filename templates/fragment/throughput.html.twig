@@ -1,0 +1,5 @@
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: throughput}) }}
+{% if throughput.value %}
+    {{ include('@VivaceMessengerInsight/partials/throughput.html.twig', {series: throughput.value, filter_query: {period: '24h'}}) }}
+{% endif %}

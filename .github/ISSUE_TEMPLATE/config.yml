@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue
+    url: https://github.com/vivace-project/messenger-insight-bundle/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue.
+  - name: Problem in a Vivace Core package
+    url: https://github.com/vivace-project/core/issues
+    about: admin-bundle, admin-orm-bundle, block-bundle, exporter, form-extensions and twig-extensions are developed in vivace-project/core.

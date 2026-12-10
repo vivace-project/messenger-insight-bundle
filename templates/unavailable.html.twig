@@ -1,0 +1,9 @@
+{#- The journal cannot be read: shown as such, never as an empty result. -#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ admin.label|trans }}{% endblock %}
+
+{% block content %}
+    <div class="callout callout-warning" role="alert"><i class="fas fa-database" aria-hidden="true"></i> {{ 'journal.unavailable'|trans }}</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{#-
+    Statistics with the shared filter definition: key figures (key-value table) next to the throughput,
+    groups of one dimension below; rows and buckets link to the matching execution filter. Root-tag groups overlap: the
+    totals are computed separately and are no sum of the rows.
+-#}
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ 'menu.statistics'|trans }}{% endblock %}
+
+{% block page_content %}
+    {% set query = filter.toQuery() %}
+    {{ include('@VivaceMessengerInsight/partials/filter_error.html.twig') }}
+    {{ include('@VivaceMessengerInsight/partials/execution_filter.html.twig', {query: app.request.query.all|filter((v, k) => k not in ['group', 'unit']), action: path('vivace_messenger_insight_statistics'), default_period: '24h', with_outcome: false, extra: {group: dimension}}) }}
+    {% if kpis %}
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-xl-5">
+                {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'statistics.kpis'|trans, flush: true, fill: true} %}
+                    {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                    {% block tools %}{{ include('@VivaceMessengerInsight/partials/freshness.html.twig', {state: kpis.state, time: kpis.computedAt, reason: kpis.reason}) }}{% endblock %}
+                    {% block body %}
+                        {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                        {{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: kpis}) }}
+                        {% if kpis.value %}
+                            {% set k = kpis.value %}
+                            <table class="table mb-0">
+                                <tbody>
+                                {% for outcome, value in {handled: k.handled, retrying: k.retrying, failed: k.failed, skipped: k.skipped} %}
+                                    {% set label %}{{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: outcome}) }}{% endset %}
+                                    {% set number %}{% if can_list %}<a href="{{ path('vivace_messenger_insight_execution_list', query|merge({outcome: [outcome]})) }}">{{ value|number_format(0, '.', "'") }}</a>{% else %}{{ value|number_format(0, '.', "'") }}{% endif %}{% endset %}
+                                    <tr><th scope="row" class="w-50 fw-normal">{{ label }}</th><td class="text-end">{{ number }}</td></tr>
+                                {% endfor %}
+                                <tr><th scope="row" class="fw-normal text-body-secondary">{{ 'kpi.attempts'|trans }}</th><td class="text-end fw-semibold">{{ k.attempts()|number_format(0, '.', "'") }}{{ ui.sub(['kpi.observed'|trans({'%count%': k.executions()|number_format(0, '.', "'")})]) }}</td></tr>
+                                {% for label, rate in {'kpi.completion_failure_rate': k.completionFailureRate(), 'kpi.attempt_failure_rate': k.attemptFailureRate(), 'kpi.retry_rate': k.retryRate(), 'kpi.attempt_success_rate': k.attemptSuccessRate()} %}
+                                    <tr><th scope="row" class="fw-normal text-body-secondary">{{ label|trans }}</th><td class="text-end">{{ rate|mi_rate }}</td></tr>
+                                {% endfor %}
+                                <tr><th scope="row" class="fw-normal text-body-secondary">{{ 'kpi.throughput'|trans }}</th><td class="text-end">{{ k.throughputPerMinute is null ? '-' : 'kpi.per_minute'|trans({'%value%': k.throughputPerMinute|mi_average(2)}) }}</td></tr>
+                                {% for name, measure in {wait: k.wait, queue_latency: k.queueLatency, run: k.run} %}
+                                    <tr><th scope="row" class="fw-normal text-body-secondary">{{ ('kpi.measure.' ~ name)|trans }}</th><td class="text-end">{{ 'kpi.avg'|trans({'%value%': measure.average|mi_duration}) }}{{ ui.sub(['kpi.max_samples'|trans({'%max%': measure.maximum|mi_duration, '%count%': measure.samples|number_format(0, '.', "'")})]) }}</td></tr>
+                                {% endfor %}
+                                <tr><th scope="row" class="fw-normal text-body-secondary">{{ 'field.memory'|trans }}</th><td class="text-end">{{ 'kpi.avg'|trans({'%value%': k.memory.average|mi_mib}) }}{{ ui.sub(['kpi.max_samples'|trans({'%max%': k.memory.maximum|mi_mib, '%count%': k.memory.samples|number_format(0, '.', "'")}), 'kpi.memory_help'|trans]) }}</td></tr>
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    {% endblock %}
+                {% endembed %}
+            </div>
+            <div class="col-12 col-xl-7">
+                {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'statistics.throughput'|trans, fill: true} %}
+                    {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                    {% block tools %}
+                        {{ include('@VivaceMessengerInsight/partials/freshness.html.twig', {state: series.state, time: series.computedAt, reason: series.reason}) }}
+                        <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'statistics.unit'|trans }}">
+                            {% for u in ['5min', 'hour', 'day', 'week'] %}<a class="btn {{ (unit ?? (series.value ? series.value.unit : null)) == u ? 'btn-secondary' : 'btn-outline-secondary' }}" href="{{ path('vivace_messenger_insight_statistics', app.request.query.all|merge({unit: u})) }}">{{ ('unit.' ~ u)|trans }}</a>{% endfor %}
+                        </div>
+                    {% endblock %}
+                    {% block body %}
+                        {{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: series}) }}
+                        {% if series.value %}{{ include('@VivaceMessengerInsight/partials/throughput.html.twig', {series: series.value, filter_query: query}) }}{% endif %}
+                        {% if filter.isExpensive() or filter.period.name == 'all' %}<p class="small text-body-secondary mb-0 mt-2"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{ 'statistics.expensive'|trans }}</p>{% endif %}
+                    {% endblock %}
+                {% endembed %}
+            </div>
+        </div>
+    {% endif %}
+    {% if groups or refused %}
+        {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'statistics.groups'|trans, flush: true} %}
+            {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+            {% block tools %}
+                {% if groups %}{{ include('@VivaceMessengerInsight/partials/freshness.html.twig', {state: groups.state, time: groups.computedAt, reason: groups.reason}) }}{% endif %}
+                <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="{{ 'statistics.groups'|trans }}">
+                    {% for d in dimensions %}<a class="btn {{ dimension == d ? 'btn-secondary' : 'btn-outline-secondary' }}" href="{{ path('vivace_messenger_insight_statistics', app.request.query.all|merge({group: d})) }}">{{ ('dimension.' ~ d)|trans }}</a>{% endfor %}
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-arrow-down-wide-short" aria-hidden="true"></i> {{ ('statistics.sort.' ~ sort)|trans }}</button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% for s in sorts %}<li><a class="dropdown-item{{ s == sort ? ' active' : '' }}" href="{{ path('vivace_messenger_insight_statistics', app.request.query.all|merge({sort: s})) }}"{% if s == sort %} aria-current="true"{% endif %}>{{ ('statistics.sort.' ~ s)|trans }}</a></li>{% endfor %}
+                    </ul>
+                </div>
+                {% if groups and groups.value %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('vivace_messenger_insight_statistics_export', app.request.query.all|merge({group: dimension, sort: sort})) }}" title="{{ 'export.statistics_help'|trans }}"><i class="fas fa-download" aria-hidden="true"></i> {{ 'export.format.csv'|trans }}</a>{% endif %}
+            {% endblock %}
+            {% block body %}
+                {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                {% if refused %}<div class="callout callout-info m-3" data-mi-refused="{{ refused }}">{{ ('statistics.refused.' ~ refused)|trans }}</div>{% endif %}
+                {% if groups and groups.state == 'unavailable' %}<div class="p-3">{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: groups}) }}</div>{% endif %}
+                {% if groups and groups.value %}
+                    {% set table = groups.value %}
+                    {% if table.overlapping %}<div class="callout callout-info m-3 mb-3">{{ 'statistics.overlapping'|trans }}</div>{% endif %}
+                    {% if table.limitReached %}<div class="callout callout-info m-3 mb-3">{{ 'statistics.limit_reached'|trans({'%count%': table.rows|length}) }}</div>{% endif %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="mi-groups">
+                            <thead>
+                            <tr>
+                                <th scope="col">{{ ('dimension.' ~ dimension)|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'kpi.attempts'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'outcome.handled'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'outcome.retrying'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'outcome.failed'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'outcome.skipped'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'kpi.attempt_failure_rate'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'kpi.measure.wait'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'kpi.measure.queue_latency'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'kpi.measure.run'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'field.memory'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'kpi.throughput_short'|trans }}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for row in group_rows %}
+                                {% set k = row.kpis %}
+                                {% set link = {
+                                    class: row.key != '' ? {class: [row.key]} : null,
+                                    transport: {transport: [row.key == '' ? '-' : row.key]},
+                                    root_tag: row.key != '' ? {tag: row.key} : null,
+                                    mode: row.key != '' ? {mode: row.key} : null,
+                                    version: row.key != '' ? {version: row.key} : null,
+                                }[dimension] %}
+                                {% set name = row.key == '' ? ('statistics.empty_key.' ~ dimension)|trans : (dimension == 'class' ? row.key|mi_short_class : row.key) %}
+                                <tr>
+                                    <td>
+                                        <span class="d-inline-flex align-items-center gap-2">
+                                            {% if can_list and link %}<a href="{{ path('vivace_messenger_insight_execution_list', query|merge(link)) }}" title="{{ row.key }}">{{ name }}</a>{% else %}<span title="{{ row.key }}">{{ name }}</span>{% endif %}
+                                            {% if link %}<a class="text-body-secondary" href="{{ path('vivace_messenger_insight_statistics', query|merge(link)|merge({group: dimension})) }}" title="{{ 'statistics.group_chart'|trans }}"><i class="fas fa-chart-column" aria-hidden="true"></i><span class="visually-hidden">{{ 'statistics.group_chart'|trans }}</span></a>{% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-semibold">{{ k.attempts()|number_format(0, '.', "'") }}</td>
+                                    <td class="text-end">{{ k.handled|number_format(0, '.', "'") }}</td>
+                                    <td class="text-end">{{ k.retrying|number_format(0, '.', "'") }}</td>
+                                    <td class="text-end">{{ k.failed|number_format(0, '.', "'") }}</td>
+                                    <td class="text-end">{{ k.skipped|number_format(0, '.', "'") }}</td>
+                                    <td class="text-end text-nowrap">{{ k.attemptFailureRate()|mi_rate }}{{ ui.sub(['statistics.rates_sub'|trans({'%completion%': k.completionFailureRate()|mi_rate, '%retry%': k.retryRate()|mi_rate})]) }}</td>
+                                    {#- average, maximum as second line, the number of samples in the tooltip (keeps the table narrow) -#}
+                                    {% for m in [k.wait, k.queueLatency, k.run] %}
+                                        <td class="text-end text-nowrap" title="{{ 'kpi.samples'|trans({'%count%': m.samples|number_format(0, '.', "'")}) }}">{{ m.average|mi_duration }}{{ ui.sub([m.samples > 0 ? 'kpi.max_only'|trans({'%max%': m.maximum|mi_duration}) : null]) }}</td>
+                                    {% endfor %}
+                                    <td class="text-end text-nowrap" title="{{ 'kpi.samples'|trans({'%count%': k.memory.samples|number_format(0, '.', "'")}) }}">{{ k.memory.samples > 0 ? k.memory.average|mi_mib : '-' }}{{ ui.sub([k.memory.samples > 0 ? 'kpi.max_only'|trans({'%max%': k.memory.maximum|mi_mib}) : null]) }}</td>
+                                    <td class="text-end">{{ k.throughputPerMinute is null ? '-' : k.throughputPerMinute|mi_average(2) }}</td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="12" class="text-body-secondary">{{ 'statistics.no_groups'|trans }}</td></tr>
+                            {% endfor %}
+                            </tbody>
+                            {% set t = table.totals %}
+                            <tfoot>
+                            <tr class="fw-semibold">
+                                <td>{{ 'statistics.totals'|trans }}</td>
+                                <td class="text-end">{{ t.attempts()|number_format(0, '.', "'") }}</td><td class="text-end">{{ t.handled|number_format(0, '.', "'") }}</td><td class="text-end">{{ t.retrying|number_format(0, '.', "'") }}</td><td class="text-end">{{ t.failed|number_format(0, '.', "'") }}</td><td class="text-end">{{ t.skipped|number_format(0, '.', "'") }}</td>
+                                <td class="text-end text-nowrap">{{ t.attemptFailureRate()|mi_rate }}{{ ui.sub(['statistics.rates_sub'|trans({'%completion%': t.completionFailureRate()|mi_rate, '%retry%': t.retryRate()|mi_rate})]) }}</td>
+                                {% for m in [t.wait, t.queueLatency, t.run] %}<td class="text-end text-nowrap">{{ m.average|mi_duration }}</td>{% endfor %}
+                                <td class="text-end text-nowrap">{{ t.memory.samples > 0 ? t.memory.average|mi_mib : '-' }}</td>
+                                <td class="text-end">{{ t.throughputPerMinute is null ? '-' : t.throughputPerMinute|mi_average(2) }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+{% endblock %}

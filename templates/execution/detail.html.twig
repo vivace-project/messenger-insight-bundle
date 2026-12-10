@@ -1,0 +1,151 @@
+{#-
+    Detail of one execution from a separate authorized query: the actions in the action bar of the admin, an
+    overview as a key-value table, then tabs (error with stack frames without arguments, handlers, payload only when
+    captured and allowed, trace, flow, run, same message; related queries limited to 200, a reached limit is named).
+-#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ detail.summary.label ?? (detail.summary.messageClass|mi_short_class) }}{% endblock %}
+
+{% block actions %}
+    {% set s = detail.summary %}
+    {% if can_search %}<li><a class="btn btn-sm btn-outline-secondary" href="{{ admin.generateUrl('failures', {execution: s.executionId}) }}"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> {{ 'detail.failure_search'|trans }}</a></li>{% endif %}
+    {% if can_delete %}<li><a class="btn btn-sm btn-outline-danger" href="{{ admin.generateUrl('remove', {execution: s.executionId}) }}"><i class="fas fa-trash" aria-hidden="true"></i> {{ 'detail.delete'|trans }}</a></li>{% endif %}
+{% endblock %}
+
+{% block content %}
+    {% set s = detail.summary %}
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-xl-6">
+            {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'detail.tab.overview'|trans, flush: true, fill: true} %}
+                {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                {% block body %}
+                    {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                    <table class="table mb-0">
+                        <tbody>
+                        {% set outcome %}{{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: s.outcome}) }}{% if s.outcome == 'skipped' %} {{ s.skipReason }}{% elseif s.attempt is not null %} - {{ 'field.attempt'|trans }} {{ s.attempt }}{% endif %}{% endset %}
+                        {{ ui.row('field.outcome'|trans, outcome) }}
+                        {{ ui.row('field.message_class'|trans, s.messageClass) }}
+                        {{ ui.row('field.tags'|trans, s.tags is empty ? '-' : s.tags|join(', ')) }}
+                        {{ ui.row('field.transport'|trans, s.transport != '' ? s.transport ~ ' (' ~ ('mode.' ~ s.executionMode)|trans ~ ')' : 'field.sync'|trans) }}
+                        {{ ui.row('field.finished_at'|trans, s.finishedAt|mi_time) }}
+                        {{ ui.row('detail.durations'|trans, 'field.wait'|trans ~ ' ' ~ s.waitMs|mi_duration ~ ' - ' ~ 'field.queue_latency'|trans ~ ' ' ~ s.queueLatencyMs|mi_duration ~ ' - ' ~ 'field.run'|trans ~ ' ' ~ s.runMs|mi_duration) }}
+                        {{ ui.row('field.memory'|trans, s.memoryPeak|mi_mib) }}
+                        {% set worker %}{% if s.worker != '' and detail.workerId and can_list %}<a href="{{ admin.generateUrl('list', {period: '24h', worker_id: detail.workerId}) }}">{{ s.worker }}</a>{% else %}{{ s.worker != '' ? s.worker : '-' }}{% endif %}{% endset %}
+                        {{ ui.row('field.worker'|trans, worker) }}
+                        {{ ui.row('field.bus'|trans, s.bus != '' ? s.bus : '-') }}
+                        {{ ui.row('field.version'|trans, s.applicationVersion != '' ? s.applicationVersion : '-') }}
+                        {% if detail.scheduleName != '' %}
+                            {% set schedule %}{{ detail.scheduleName }} / <code>{{ detail.scheduleTaskId }}</code>{% if detail.scheduleManual %} - {{ 'schedule.manual'|trans }}{% endif %}{% endset %}
+                            {{ ui.row('field.schedule'|trans, schedule) }}
+                        {% endif %}
+                        </tbody>
+                    </table>
+                {% endblock %}
+            {% endembed %}
+        </div>
+        <div class="col-12 col-xl-6">
+            {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'detail.identities'|trans, flush: true, fill: true} %}
+                {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                {% block body %}
+                    {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                    <table class="table mb-0">
+                        <tbody>
+                        {% set execution %}<code>{{ s.executionId }}</code>{% endset %}{{ ui.row('field.execution_id'|trans, execution) }}
+                        {% set trace %}<code>{{ s.traceId }}</code>{% if can_list %}<div class="small"><a href="{{ admin.generateUrl('list', {period: 'all', trace: s.traceId}) }}">{{ 'detail.trace_list'|trans }}</a></div>{% endif %}{% endset %}{{ ui.row('field.trace_id'|trans, trace) }}
+                        {{ ui.row('field.message_id'|trans, detail.messageId != '' ? detail.messageId : '-') }}
+                        {{ ui.row('field.correlation_id'|trans, detail.correlationId != '' ? detail.correlationId : '-') }}
+                        {{ ui.row('field.causation_id'|trans, detail.causationId != '' ? detail.causationId : '-') }}
+                        {% if detail.redeliveryCount is not null %}{{ ui.row('field.redelivery_count'|trans, detail.redeliveryCount) }}{% endif %}
+                        {% for label, time in {'field.dispatched_at': detail.dispatchedAt, 'field.queued_at': detail.queuedAt, 'field.available_at': detail.availableAt, 'field.received_at': detail.receivedAt, 'field.started_at': detail.startedAt} %}
+                            {{ ui.row(label|trans, time|mi_time) }}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endblock %}
+            {% endembed %}
+        </div>
+    </div>
+
+    {% set tabs = {error: s.errorClass != '' or detail.errorMessage is not null, handlers: true, payload: true, trace: true, flow: flow is not null, run: run is not null, message: same_message is not null}|filter(v => v) %}
+    <div class="card card-outline card-primary mb-3">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                {% for tab, shown in tabs %}
+                    <li class="nav-item" role="presentation"><button class="nav-link{{ loop.first ? ' active' : '' }}" id="mi-tab-{{ tab }}" data-bs-toggle="tab" data-bs-target="#mi-pane-{{ tab }}" type="button" role="tab" aria-controls="mi-pane-{{ tab }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">{{ ('detail.tab.' ~ tab)|trans }}{% if tab == 'trace' %} ({{ trace.items|length }}){% endif %}</button></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="card-body p-0 tab-content">
+            {% set first = tabs|keys|first %}
+            {% if tabs.error is defined %}
+                <div class="tab-pane fade{{ first == 'error' ? ' show active' : '' }}" id="mi-pane-error" role="tabpanel" aria-labelledby="mi-tab-error" tabindex="0">
+                    {% set e = detail.errorDetails ?? {} %}
+                    <div class="p-3">
+                        <div class="fw-semibold text-break">{{ s.errorClass }}</div>
+                        {% if detail.errorMessage is not null %}<pre class="mb-0 mt-2 text-wrap">{{ detail.errorMessage }}</pre>{% endif %}
+                        {{ ui.sub([e.file is defined ? e.file ~ (e.line is defined ? ':' ~ e.line : '') : null, e.code is defined and e.code ? 'detail.error_code'|trans ~ ' ' ~ e.code : null]) }}
+                        {% if e.handlers is defined and e.handlers is iterable and e.handlers is not empty %}
+                            <div class="mt-2">{{ 'detail.other_failures'|trans }}: {{ e.handlers|map(h => (h.handler ?? '') ~ ' (' ~ (h.class ?? '') ~ ')')|join(', ') }}</div>
+                        {% endif %}
+                    </div>
+                    {% if e.frames is defined and e.frames is iterable and e.frames is not empty %}
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead><tr><th scope="col">{{ 'detail.frames'|trans }}</th><th scope="col">{{ 'detail.frame_file'|trans }}</th></tr></thead>
+                                <tbody>
+                                {% for frame in e.frames %}<tr><td class="text-break"><code>{{ frame.class ?? '' }}{{ frame.class is defined ? '::' : '' }}{{ frame.function ?? '' }}()</code></td><td class="text-break text-body-secondary">{{ frame.file ?? '' }}{% if frame.line is defined %}:{{ frame.line }}{% endif %}</td></tr>{% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if e.frames_truncated is defined %}<p class="text-body-secondary p-3 mb-0">{{ 'detail.frames_truncated'|trans }}</p>{% endif %}
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="tab-pane fade{{ first == 'handlers' ? ' show active' : '' }}" id="mi-pane-handlers" role="tabpanel" aria-labelledby="mi-tab-handlers" tabindex="0">
+                {% if detail.handlers is empty %}
+                    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'detail.no_handlers'|trans, flush: true}) }}
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th scope="col">{{ 'detail.handler'|trans }}</th><th scope="col">{{ 'field.status'|trans }}</th><th scope="col" class="text-end">{{ 'field.run'|trans }}</th><th scope="col" class="text-end">{{ 'detail.memory_delta'|trans }}</th><th scope="col">{{ 'detail.result'|trans }}</th></tr></thead>
+                            <tbody>
+                            {% for h in detail.handlers %}
+                                <tr>
+                                    <td class="text-break">{{ h.name ?? '-' }}</td>
+                                    <td>{% if h.status is defined %}{{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: h.status == 'failed' ? 'failed' : 'handled'}) }}{% endif %}{{ ui.sub([h.error_class ?? null]) }}</td>
+                                    <td class="text-end text-nowrap">{{ (h.run_ms ?? null)|mi_duration }}</td>
+                                    <td class="text-end text-nowrap">{{ h.memory_delta is defined ? h.memory_delta|mi_mib : '-' }}</td>
+                                    <td>{% if h.result is defined %}<pre class="mb-0"><code>{{ h.result|mi_json }}</code></pre>{% endif %}{{ ui.sub([h.result_truncated is defined ? 'detail.truncated'|trans : null]) }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="tab-pane fade" id="mi-pane-payload" role="tabpanel" aria-labelledby="mi-tab-payload" tabindex="0">
+                <div class="p-3">
+                    {% if detail.payloadState == 'available' %}
+                        <div data-controller="vivace-messenger-insight-copy">
+                            <div class="d-flex justify-content-end mb-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-vivace-messenger-insight-copy-target="button" data-action="vivace-messenger-insight-copy#copy"><i class="fas fa-copy" aria-hidden="true"></i> {{ 'json.copy'|trans }}</button></div>
+                            <pre class="mb-2" data-vivace-messenger-insight-copy-target="source"><code>{{ detail.payload|mi_json }}</code></pre>
+                        </div>
+                        <div class="small text-body-secondary">{{ 'payload.order_help'|trans }}</div>
+                    {% else %}
+                        {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: ('payload.state.' ~ detail.payloadState)|trans}) }}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="tab-pane fade" id="mi-pane-trace" role="tabpanel" aria-labelledby="mi-tab-trace" tabindex="0">
+                <div class="callout callout-info m-3 mb-3">{{ 'detail.trace_help'|trans }}</div>
+                {{ include('@VivaceMessengerInsight/execution/_timeline.html.twig', {related: trace, current_id: s.executionId}) }}
+            </div>
+            {% if flow %}<div class="tab-pane fade" id="mi-pane-flow" role="tabpanel" aria-labelledby="mi-tab-flow" tabindex="0">{{ include('@VivaceMessengerInsight/execution/_flow.html.twig', {flow: flow}) }}</div>{% endif %}
+            {% if run %}<div class="tab-pane fade" id="mi-pane-run" role="tabpanel" aria-labelledby="mi-tab-run" tabindex="0">{{ include('@VivaceMessengerInsight/execution/_related.html.twig', {related: run, current_id: s.executionId}) }}</div>{% endif %}
+            {% if same_message %}<div class="tab-pane fade" id="mi-pane-message" role="tabpanel" aria-labelledby="mi-tab-message" tabindex="0">{{ include('@VivaceMessengerInsight/execution/_related.html.twig', {related: same_message, current_id: s.executionId}) }}</div>{% endif %}
+        </div>
+    </div>
+{% endblock %}

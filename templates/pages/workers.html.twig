@@ -1,0 +1,9 @@
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ 'menu.workers'|trans }}{% endblock %}
+
+{% block page_content %}
+    {{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'workers', title: 'menu.workers'|trans, interval: 5, flush: true, query: {view: 'full'}, body: include('@VivaceMessengerInsight/fragment/workers.html.twig', {full: true})}) }}
+    <p class="small text-body-secondary">{{ 'worker.help'|trans }}</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{#-
+    A card whose body is a server-rendered fragment with no-store: the refresh controller reloads it in its interval,
+    keeps the last state on an error (the indicator turns into a warning) and never replaces a body with a focused
+    element or a selection. Variables: section, title, interval (seconds, 0 = manual only), query (optional),
+    body (the rendered fragment), snapshot (optional, for the initial indicator), flush (optional, body without padding),
+    link (optional {url, title}: the full list behind the area), fill (optional, full height in a row of cards).
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% set snap = snapshot|default(null) %}
+<div class="card card-outline card-primary {{ fill|default(false) ? 'h-100' : 'mb-3' }}" data-vivace-messenger-insight-refresh-target="fragment" data-url="{{ path('vivace_messenger_insight_fragment', {section: section}|merge(query|default({}))) }}" data-interval="{{ interval }}" data-mi-failed-title="{{ 'freshness.failed'|trans }}">
+    <div class="card-header">
+        <h3 class="card-title">{{ title }}</h3>
+        <div class="card-tools d-flex align-items-center gap-2">
+            {{ include('@VivaceMessengerInsight/partials/freshness.html.twig', {state: snap ? snap.state : 'fresh', time: snap ? snap.computedAt : null, reason: snap ? snap.reason : null}) }}
+            {% if link|default(null) %}<a class="btn btn-tool" href="{{ link.url }}" title="{{ link.title }}"><i class="fas fa-list" aria-hidden="true"></i><span class="visually-hidden">{{ link.title }}</span></a>{% endif %}
+            <button type="button" class="btn btn-tool" data-action="vivace-messenger-insight-refresh#refresh" title="{{ 'live.refresh'|trans }}">
+                <i class="fas fa-rotate" aria-hidden="true"></i><span class="visually-hidden">{{ 'live.refresh'|trans }}</span>
+            </button>
+        </div>
+    </div>
+    <div class="card-body{{ flush|default(false) ? ' p-0' : '' }}" data-mi-content>{{ body|raw }}</div>
+</div>

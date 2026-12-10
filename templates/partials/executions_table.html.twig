@@ -1,0 +1,39 @@
+{#- Compact table of executions (dashboard, block): items, can_view, errors (error class and the message shortened to 120 characters by the projection as second line). -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% if items is empty %}
+    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: (errors ? 'dashboard.no_failures' : 'dashboard.no_executions')|trans, flush: true}) }}
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th scope="col">{{ 'field.finished_at'|trans }}</th>
+                <th scope="col">{{ 'field.outcome'|trans }}</th>
+                <th scope="col">{{ 'field.message'|trans }}</th>
+                <th scope="col" class="text-end">{{ 'field.attempt'|trans }}</th>
+                <th scope="col" class="text-end">{{ 'field.run'|trans }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                {% set name = item.label ?? (item.messageClass|mi_short_class) %}
+                <tr>
+                    <td class="text-nowrap">{{ item.finishedAt|mi_time(false) }}</td>
+                    <td>{{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: item.outcome}) }}</td>
+                    <td>
+                        {% if can_view %}<a href="{{ path('vivace_messenger_insight_execution_detail', {execution: item.executionId}) }}" title="{{ item.messageClass }}">{{ name }}</a>{% else %}<span title="{{ item.messageClass }}">{{ name }}</span>{% endif %}
+                        {% if errors %}
+                            {{ ui.sub([item.errorClass|mi_short_class ~ (item.errorSummary ? ': ' ~ item.errorSummary : '')], item.errorClass) }}
+                        {% else %}
+                            {{ ui.sub([item.label ? item.messageClass|mi_short_class : null]) }}
+                        {% endif %}
+                    </td>
+                    <td class="text-end">{{ item.attempt ?? '-' }}</td>
+                    <td class="text-end text-nowrap">{{ item.runMs|mi_duration }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

@@ -1,0 +1,40 @@
+{#- One audit entry: key-value table, the bounded details as JSON; links only to targets that exist. -#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ mi_label('audit.action_', entry.action) }}{% endblock %}
+
+{% block content %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'audit.entry'|trans, flush: true} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+            <table class="table mb-0">
+                <tbody>
+                {% set status %}{{ include('@VivaceMessengerInsight/audit/_status.html.twig', {status: entry.status, duplicate: (entry.details.duplicate_possible ?? false) is same as(true) or (entry.details.items ?? [])|filter(i => (i.duplicate_possible ?? false) is same as(true))|length > 0}) }}{% endset %}
+                {{ ui.row('field.status'|trans, status) }}
+                {{ ui.row('audit.actor'|trans, entry.actor_identifier ~ ' - ' ~ mi_label('audit.source_', entry.source)) }}
+                {% set target %}{{ entry.target_identifier ?? '-' }}{{ ui.sub([mi_label('audit.target_type_', entry.target_type)]) }}{% if entry.target_type == 'execution' and entry.target_identifier and entry.action not in ['execution_delete', 'batch_execution_delete'] and is_granted('ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_VIEW') %}<a href="{{ path('vivace_messenger_insight_execution_detail', {execution: entry.target_identifier}) }}">{{ 'audit.target_link'|trans }}</a>
+                {%- elseif entry.target_type in ['transport', 'transport_message'] and entry.target_identifier and has_transports and is_granted('ROLE_MESSENGER_INSIGHT_VIEW') %}<a href="{{ path('vivace_messenger_insight_transport', {name: entry.target_type == 'transport' ? entry.target_identifier : entry.target_identifier|split('#')|first}) }}">{{ 'audit.target_transport'|trans }}</a>
+                {%- elseif entry.target_type in ['schedule', 'schedule_task'] and has_schedules and is_granted('ROLE_MESSENGER_INSIGHT_VIEW') %}<a href="{{ path('vivace_messenger_insight_schedules') }}">{{ 'audit.target_schedules'|trans }}</a>{% endif %}{% endset %}
+                {{ ui.row('audit.target'|trans, target) }}
+                {% set trace %}{% if entry.trace_id %}<code>{{ entry.trace_id }}</code>{% if is_granted('ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_LIST') %} - <a href="{{ path('vivace_messenger_insight_execution_list', {period: 'all', trace: entry.trace_id}) }}">{{ 'detail.trace_list'|trans }}</a>{% endif %}{% else %}-{% endif %}{% endset %}
+                {{ ui.row('field.trace_id'|trans, trace) }}
+                {{ ui.row('audit.created_at'|trans, entry.created_at|mi_time) }}
+                {{ ui.row('audit.finished_at'|trans, entry.finished_at|mi_time) }}
+                {% set id %}<code>{{ entry.action_id }}</code>{% endset %}{{ ui.row('field.action_id'|trans, id) }}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endembed %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'audit.details'|trans} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block attributes %} data-controller="vivace-messenger-insight-copy"{% endblock %}
+        {% block tools %}{% if entry.details is not null %}<button type="button" class="btn btn-tool" data-vivace-messenger-insight-copy-target="button" data-action="vivace-messenger-insight-copy#copy" title="{{ 'json.copy'|trans }}"><i class="fas fa-copy" aria-hidden="true"></i><span class="visually-hidden">{{ 'json.copy'|trans }}</span></button>{% endif %}{% endblock %}
+        {% block body %}
+            {% if entry.details is null %}{{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: '-'}) }}{% else %}<pre class="mb-0" data-vivace-messenger-insight-copy-target="source"><code>{{ entry.details|mi_json }}</code></pre>{% endif %}
+        {% endblock %}
+        {% block footer %}<span class="small text-body-secondary">{{ 'audit.no_archive'|trans }}</span>{% endblock %}
+    {% endembed %}
+{% endblock %}

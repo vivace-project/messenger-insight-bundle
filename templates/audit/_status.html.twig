@@ -1,0 +1,9 @@
+{#- Audit status as a state with its meaning; compact (list): the explanation in the tooltip. -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% set tone = {success: 'success', partial: 'warning', failed: 'danger', unknown: 'warning', pending: 'warning'}[status] ?? 'muted' %}
+{% set icon = {success: 'fa-circle-check', partial: 'fa-circle-half-stroke', failed: 'fa-circle-xmark', unknown: 'fa-circle-question', pending: 'fa-hourglass-half'}[status] ?? 'fa-circle' %}
+{% set help = status in ['pending', 'unknown', 'partial'] ? ('audit.' ~ status ~ '_help')|trans : null %}
+{{ ui.state(tone, icon, mi_label('status.', status), compact|default(false) ? help : null) }}
+{% if help and not compact|default(false) %}{{ ui.sub([help]) }}{% endif %}
+{% if duplicate|default(false) %}<div>{{ ui.state('warning', 'fa-clone', 'result.duplicate_possible'|trans) }}{{ ui.sub(['result.duplicate_possible_help'|trans]) }}</div>{% endif %}

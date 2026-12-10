@@ -1,0 +1,174 @@
+# Tests on PHP 8.4 with the lowest dependencies and on PHP 8.4 and 8.5 with the
+# highest, plus composer validation, the coding standard including file headers,
+# PHPStan and the check of the workflows, all from the reusable workflows of
+# vivace-project/.github. The jobs of this file run the suites that need services
+# or another installation: the journal on MySQL and MariaDB, Redis and RabbitMQ,
+# and the installations without an optional package. Their service databases and
+# brokers are throwaway services of the job. The images of the services are pinned
+# to their digests, the tag names the version; update both together.
+#
+# A bundle commits no lock file: every run resolves the dependencies anew. The
+# weekly run catches new releases of the dependencies that break the bundle
+# without a commit here.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - '[0-9]+.[0-9]+'
+  pull_request:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSER_NO_INTERACTION: '1'
+
+jobs:
+  php:
+    name: PHP
+    uses: vivace-project/.github/.github/workflows/php.yml@16885665adab08cf6248f86ab6daeb4be90131b1 # v1.1.0
+    with:
+      # symfony/messenger 8.2.1 needs PHP 8.4
+      php-lowest: '8.4'
+      # process tests (pcntl, posix), XLSX exports (zip, XML), a pdo_mysql client without a server, the broker suite
+      extensions: pcntl, posix, zip, dom, xmlreader, mbstring, ctype, pdo_sqlite, pdo_mysql, mysqli, redis, amqp
+      phpstan: vendor/bin/phpstan analyse --no-progress --error-format=github --memory-limit=2G
+      coverage: true
+
+  server:
+    name: ${{ matrix.database.name }} (${{ matrix.driver.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        database:
+          - { name: MySQL 8.4, image: 'mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378', version: '8.4.0' }
+          - { name: MariaDB 10.11, image: 'mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738', version: '10.11.0-MariaDB' }
+        driver:
+          - { name: pdo_mysql, scheme: mysql }
+          - { name: mysqli, scheme: mysqli }
+    services:
+      database:
+        image: ${{ matrix.database.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: mi-ci-only
+          MARIADB_ROOT_PASSWORD: mi-ci-only
+          MYSQL_DATABASE: mi_test_ci
+          MARIADB_DATABASE: mi_test_ci
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -pmi-ci-only || mariadb-admin ping -h 127.0.0.1 -pmi-ci-only" --health-interval=5s --health-retries=30
+    env:
+      MI_TEST_DATABASE_URL: '${{ matrix.driver.scheme }}://root:mi-ci-only@127.0.0.1:3306/mi_test_ci?serverVersion=${{ matrix.database.version }}&charset=utf8mb4'
+      # the test application accepts only the throwaway database of the run
+      MI_DB_CHECK_OWNED_DATABASE: mi_test_ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: pcntl, posix, zip, dom, xmlreader, mbstring, ctype, pdo_sqlite, pdo_mysql, mysqli
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer update --no-progress
+
+      - name: Run the tests on the server
+        run: vendor/bin/phpunit --colors=never --testsuite server,integration,process,web
+
+  broker:
+    name: Redis and RabbitMQ
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      redis:
+        image: redis:7.4.12@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+        ports: ['6379:6379']
+      rabbitmq:
+        image: rabbitmq:4.1.8@sha256:4d1a709828e2413d603f83c188bc2ee50bac49ff7ad4a42a1abd192d67528d0a
+        ports: ['5672:5672']
+        options: --health-cmd="rabbitmq-diagnostics -q ping" --health-interval=5s --health-retries=30
+    env:
+      MI_TEST_REDIS_DSN: 'redis://127.0.0.1:6379'
+      MI_TEST_AMQP_DSN: 'amqp://guest:guest@127.0.0.1:5672/%2f'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: pcntl, posix, zip, dom, xmlreader, mbstring, ctype, pdo_sqlite, redis, amqp
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer update --no-progress
+
+      - name: Run the tests against the brokers
+        run: vendor/bin/phpunit --colors=never --testsuite broker
+
+  installation:
+    name: Installation without ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: symfony/scheduler
+            remove: symfony/scheduler dragonmantank/cron-expression
+            run: |
+              vendor/bin/phpunit --colors=never --testsuite unit,integration,process --exclude-group scheduler
+              vendor/bin/phpunit --colors=never --testsuite without-scheduler
+          - name: openspout/openspout
+            remove: openspout/openspout
+            run: vendor/bin/phpunit --colors=never --testsuite without-openspout
+          - name: the backend
+            remove: vivace-project/admin-orm-bundle vivace-project/admin-bundle vivace-project/adminlte-theme-bundle vivace-project/block-bundle vivace-project/exporter
+            run: vendor/bin/phpunit --colors=never --testsuite without-admin
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: pcntl, posix, zip, dom, xmlreader, mbstring, ctype, pdo_sqlite, pdo_mysql
+          tools: composer:v2
+
+      - name: Install dependencies without the package
+        env:
+          PACKAGES: ${{ matrix.remove }}
+        run: |
+          composer update --no-progress
+          # shellcheck disable=SC2086 # one argument per package
+          composer remove --dev --no-progress $PACKAGES
+
+      - name: Run the tests
+        env:
+          COMMANDS: ${{ matrix.run }}
+        run: bash -euo pipefail -c "$COMMANDS"

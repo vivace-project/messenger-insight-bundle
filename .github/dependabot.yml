@@ -1,0 +1,12 @@
+# The workflow actions are pinned to commit SHAs; Dependabot keeps them current.
+# Its default messages ("Bump actions/checkout from 4.2.1 to 4.2.2") already follow
+# the commit convention of the bundle.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # a new release waits a week, so that a compromised one is found before it is taken
+    cooldown:
+      default-days: 7

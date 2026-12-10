@@ -1,0 +1,45 @@
+{#- Confirmation of a changing action: nothing has changed yet; the form repeats the POST. -#}
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ 'confirm.title'|trans }}{% endblock %}
+
+{% block page_content %}
+    {% set destructive = operation in ['remove', 'trigger'] %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: ('operation.' ~ (kind == 'schedule' ? 'schedule_' : '') ~ operation)|trans ~ ': ' ~ target, variant: destructive ? 'danger' : 'primary'} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            <form method="post" action="{{ action }}" id="mi-confirm">
+                <p>{{ ('confirm.' ~ (kind == 'schedule' ? 'schedule_' : '') ~ operation)|trans({'%count%': ids|length}) }}</p>
+                {% if paused|default(false) %}<div class="callout callout-warning">{{ 'confirm.trigger_paused'|trans }}</div>{% endif %}
+                {#- the affected messages: visible up to ten, a longer selection folded -#}
+                {% if ids|length > 0 and ids|length <= 10 %}
+                    <ul class="mb-3">{% for id in ids %}<li>{{ 'field.id'|trans }} <code>{{ id }}</code></li>{% endfor %}</ul>
+                {% elseif ids|length > 10 %}
+                    <details class="mb-3"><summary>{{ 'confirm.selection'|trans({'%count%': ids|length}) }}</summary>
+                        <ul class="mb-0">{% for id in ids|slice(0, 50) %}<li><code>{{ id }}</code></li>{% endfor %}</ul>
+                        {% if ids|length > 50 %}<div>{{ 'result.more_items'|trans({'%count%': ids|length - 50}) }}</div>{% endif %}
+                    </details>
+                {% endif %}
+                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                <input type="hidden" name="confirmed" value="1">
+                {% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+                {% for id in ids %}<input type="hidden" name="ids[]" value="{{ id }}">{% endfor %}
+                {% if kind == 'schedule' %}
+                    <div class="row g-3">
+                        {% if operation == 'pause' %}
+                            <div class="col-sm-6"><label class="form-label" for="mi-resume-at">{{ 'schedule.resume_at_label'|trans }}</label><input class="form-control" type="datetime-local" id="mi-resume-at" name="resume_at" step="60" value="{{ resume_at|default(null) ? resume_at|date('Y-m-d\\TH:i', mi_timezone()) : '' }}"></div>
+                        {% endif %}
+                        <div class="col-sm-6"><label class="form-label" for="mi-reason">{{ 'field.reason'|trans }}</label><input class="form-control" type="text" id="mi-reason" name="reason" maxlength="255" value="{{ reason|default('') }}"></div>
+                    </div>
+                {% endif %}
+            </form>
+        {% endblock %}
+        {% block footer %}
+            <div class="d-flex gap-2">
+                <button type="submit" form="mi-confirm" class="btn {{ destructive ? 'btn-danger' : 'btn-primary' }}">{{ 'confirm.submit'|trans }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">{{ 'confirm.cancel'|trans }}</a>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

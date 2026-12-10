@@ -1,0 +1,24 @@
+{#- Controller pages of Messenger Insight in the layout of the Vivace admin and its theme. -#}
+{% extends '@VivaceAdmin/standard_layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item"><a href="{{ path('vivace_admin_dashboard') }}">{{ 'link_breadcrumb_dashboard'|trans({}, 'VivaceAdminBundle')|raw }}</a></li>
+    {% block breadcrumb_items %}
+        <li class="breadcrumb-item active" aria-current="page"><span>{{ block('title') }}</span></li>
+    {% endblock %}
+{% endblock %}
+
+{% block content %}
+    {{ include('@VivaceMessengerInsight/partials/result.html.twig') }}
+    {% if refresh|default(false) %}
+        <div data-controller="vivace-messenger-insight-refresh">
+            {% block live_toolbar %}
+                <div class="d-flex justify-content-end mb-2">{{ include('@VivaceMessengerInsight/partials/live_controls.html.twig') }}</div>
+            {% endblock %}
+            {% block page_content %}{% endblock %}
+        </div>
+    {% else %}
+        {{ block('page_content') }}
+    {% endif %}
+{% endblock %}

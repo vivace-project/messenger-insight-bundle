@@ -1,0 +1,18 @@
+# Static analysis of the bundle's code and tests at the highest level, without a baseline, for the lowest PHP version.
+# The Symfony, Doctrine and PHPUnit extensions know the container, the mapping of the entities and the assertions.
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+
+parameters:
+    level: 10
+    phpVersion: 80401
+    paths:
+        - src
+        - config
+        - tests
+    tmpDir: var/phpstan
+    treatPhpDocTypesAsCertain: false
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

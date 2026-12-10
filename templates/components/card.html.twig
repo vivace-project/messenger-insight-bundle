@@ -1,0 +1,16 @@
+{#-
+    The card of the design system: data cards primary outline, filters secondary, destructive confirmation
+    danger. Variables: title, variant (primary|secondary|danger, default primary), flush (body without padding for a
+    table, default false), fill (full height of its column in a row of cards, default false). Blocks: tools (header,
+    right), body, footer.
+-#}
+<div class="card card-outline card-{{ variant|default('primary') }} {{ fill|default(false) ? 'h-100' : 'mb-3' }}"{% block attributes %}{% endblock %}>
+    <div class="card-header">
+        <h3 class="card-title">{{ title }}</h3>
+        {% set tools = block('tools') is defined ? block('tools')|trim : '' %}
+        {% if tools is not empty %}<div class="card-tools d-flex align-items-center gap-2">{{ tools|raw }}</div>{% endif %}
+    </div>
+    <div class="card-body{{ flush|default(false) ? ' p-0' : '' }}"{% block body_attributes %}{% endblock %}>{% block body %}{% endblock %}</div>
+    {% set footer = block('footer') is defined ? block('footer')|trim : '' %}
+    {% if footer is not empty %}<div class="card-footer">{{ footer|raw }}</div>{% endif %}
+</div>

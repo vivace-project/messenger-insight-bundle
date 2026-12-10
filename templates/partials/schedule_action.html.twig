@@ -1,0 +1,11 @@
+{#- A schedule action: POST with CSRF; the confirmation page follows before anything changes. -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+<form method="post" action="{{ path('vivace_messenger_insight_schedule_action') }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('vivace_messenger_insight_schedule_action') }}">
+    <input type="hidden" name="operation" value="{{ operation }}">
+    <input type="hidden" name="schedule" value="{{ schedule }}">
+    <input type="hidden" name="task" value="{{ task ?? '' }}">
+    <button type="submit" class="btn btn-sm {{ operation == 'trigger' ? 'btn-outline-primary' : 'btn-outline-secondary' }}">
+        <i class="fas {{ {pause: 'fa-pause', resume: 'fa-play', trigger: 'fa-bolt'}[operation] }}" aria-hidden="true"></i> {{ ('operation.schedule_' ~ operation)|trans }}
+    </button>
+</form>

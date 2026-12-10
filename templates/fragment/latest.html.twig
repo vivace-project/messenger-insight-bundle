@@ -1,0 +1,9 @@
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: latest}) }}
+{% if latest.value is not null %}
+    {% if latest.value is empty %}
+        <div class="callout callout-info m-3 mb-3">{{ 'dashboard.empty_journal'|trans }}</div>
+    {% else %}
+        {{ include('@VivaceMessengerInsight/partials/executions_table.html.twig', {items: latest.value, errors: false}) }}
+    {% endif %}
+{% endif %}

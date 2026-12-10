@@ -1,0 +1,50 @@
+{#-
+    Result of an administrative action , as the flash messages of the admin: one alert, one sentence "target:
+    reason". The audit is mentioned only when it adds something (incomplete, not written); partial, unknown, duplicate
+    possible and not processed items are explained. The action id links to the audit entry (with the right).
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% for result in results ?? app.flashes('vivace_messenger_insight_result') %}
+    {% set tone = {success: 'success', partial: 'warning', unknown: 'warning', failed: 'danger', not_found: 'secondary', not_processed: 'secondary'}[result.status] ?? 'secondary' %}
+    {% set icon = {success: 'fa-circle-check', partial: 'fa-circle-half-stroke', unknown: 'fa-circle-question', failed: 'fa-circle-xmark'}[result.status] ?? 'fa-circle-info' %}
+    <div class="alert alert-{{ tone }} alert-dismissible fade show" role="status">
+        <i class="fas {{ icon }}" aria-hidden="true"></i>
+        {#- a completed batch says it through its counts, not through the reason -#}
+        {% if result.target %}<span class="text-break">{{ result.target }}</span>: {% endif %}{% if not (result.batch and result.reason == 'completed') %}{{ mi_label('reason.', result.reason) }}{% endif %}
+        {% if result.batch %}
+            {{ 'result.batch_counts'|trans({'%requested%': result.requested}) }}{% for status, count in result.counts %}{{ loop.first ? ' ' : ', ' }}{{ count }} {{ mi_label('status.', status) }}{% endfor %}{% if result.deduplicated > 0 %}, {{ 'result.deduplicated'|trans({'%count%': result.deduplicated}) }}{% endif %}.
+        {% endif %}
+        {% if result.status == 'partial' %}<div class="mt-1">{{ 'result.partial_help'|trans }}</div>{% endif %}
+        {% if result.status == 'unknown' %}<div class="mt-1">{{ 'result.unknown_help'|trans }}</div>{% endif %}
+        {% if result.duplicate_possible %}<div class="mt-1"><i class="fas fa-clone" aria-hidden="true"></i> {{ 'result.duplicate_possible_help'|trans }}</div>{% endif %}
+        {% if result.operation == 'trigger' and result.status == 'success' %}<div class="mt-1">{{ 'result.triggered_help'|trans }}</div>{% endif %}
+        {% if result.audit_status == 'pending' %}<div class="mt-1"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{ 'result.audit_pending'|trans }}</div>{% endif %}
+        {% set shown = result.details|filter((v, k) => k in ['run_id', 'paused', 'error_class']) %}
+        {% if shown is not empty or result.action_id or result.status != 'success' %}
+            <div class="small mt-1">
+                {%- set parts = [] -%}
+                {%- if shown.paused ?? false %}{% set parts = parts|merge(['detail.paused_yes'|trans]) %}{% endif -%}
+                {%- if shown.error_class is defined %}{% set parts = parts|merge([shown.error_class]) %}{% endif -%}
+                {{ parts|join(' - ') }}{% if parts is not empty and (shown.run_id is defined or result.action_id) %} - {% endif %}
+                {%- if shown.run_id is defined -%}
+                    {%- if is_granted('ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_LIST') %}<a class="alert-link" href="{{ path('vivace_messenger_insight_execution_list', {period: 'all', run: shown.run_id}) }}">{{ 'detail.run_id'|trans }}</a>{% else %}{{ 'detail.run_id'|trans }} {{ shown.run_id|mi_short_id }}{% endif %}{% if result.action_id %} - {% endif %}
+                {%- endif -%}
+                {%- if result.action_id -%}
+                    {%- if is_granted('ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_VIEW') %}<a class="alert-link" href="{{ path('vivace_messenger_insight_audit_detail', {entry: result.action_id}) }}">{{ 'result.audit_entry'|trans }}</a>{% else %}{{ 'field.action_id'|trans }} <span title="{{ result.action_id }}">{{ result.action_id|mi_short_id }}</span>{% endif %}
+                {%- else -%}
+                    {{ 'result.audit_none'|trans }}
+                {%- endif -%}
+            </div>
+        {% endif %}
+        {% if result.items is not empty and result.status != 'success' %}
+            <details class="mt-2">
+                <summary>{{ 'result.items'|trans }}</summary>
+                <ul class="mb-0">
+                    {% for item in result.items %}<li><span class="text-break">{{ item.id }}</span>: {{ mi_label('status.', item.status) }} - {{ mi_label('reason.', item.reason) }}{% if item.duplicate_possible %} ({{ 'result.duplicate_possible'|trans }}){% endif %}</li>{% endfor %}
+                </ul>
+                {% if result.more_items > 0 %}<div>{{ 'result.more_items'|trans({'%count%': result.more_items}) }}</div>{% endif %}
+            </details>
+        {% endif %}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'result.close'|trans }}"></button>
+    </div>
+{% endfor %}

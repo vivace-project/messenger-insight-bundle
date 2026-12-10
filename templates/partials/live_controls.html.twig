@@ -1,0 +1,12 @@
+{#- The live controls of a page: refresh every area now, pause or resume the automatic refresh (one button group). -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+<div class="btn-group btn-group-sm" role="group" aria-label="{{ 'live.auto'|trans }}">
+    <button type="button" class="btn btn-outline-secondary" data-action="vivace-messenger-insight-refresh#refreshAll" title="{{ 'live.refresh_all'|trans }}">
+        <i class="fas fa-rotate" aria-hidden="true"></i><span class="d-none d-sm-inline"> {{ 'live.refresh_all'|trans }}</span>
+    </button>
+    <button type="button" class="btn btn-outline-secondary" data-action="vivace-messenger-insight-refresh#toggle" aria-pressed="false" data-vivace-messenger-insight-refresh-target="toggle" title="{{ 'live.auto'|trans }}">
+        <i class="fas fa-pause" aria-hidden="true"></i>
+        <span data-mi-label-pause>{{ 'live.live_on'|trans }}</span>
+        <span class="d-none" data-mi-label-resume>{{ 'live.live_off'|trans }}</span>
+    </button>
+</div>

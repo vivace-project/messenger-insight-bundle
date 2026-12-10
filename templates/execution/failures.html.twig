@@ -1,0 +1,55 @@
+{#-
+    Targeted failure search for the trace of one execution: at most 500 loaded messages per failure transport; matches and
+    completeness separately; a unique match is only unique within the observed range and authorizes nothing.
+-#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ 'detail.failure_search'|trans }}{% endblock %}
+
+{% block actions %}<li><a class="btn btn-sm btn-outline-secondary" href="{{ admin.generateUrl('detail', {execution: detail.summary.executionId}) }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{ 'detail.back'|trans }}</a></li>{% endblock %}
+
+{% block content %}
+    <div class="callout callout-info">
+        {{ 'failures.matches'|trans({'%count%': lookup.count()}) }} - {{ (lookup.complete ? 'failures.complete' : 'failures.incomplete')|trans }}{% if lookup.unique() %} - {{ 'failures.unique'|trans }}{% endif %}
+        <div class="small text-body-secondary">{{ 'failures.help'|trans }} {{ 'field.trace_id'|trans }} {{ lookup.traceId }}</div>
+    </div>
+    {% if lookup.matches is not empty %}
+        {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'failures.found'|trans, flush: true} %}
+            {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+            {% block body %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{ 'transport.name'|trans }}</th><th scope="col">{{ 'field.id'|trans }}</th></tr></thead>
+                        <tbody>{% for match in lookup.matches %}<tr><td>{{ match.transport }}</td><td><a href="{{ path('vivace_messenger_insight_message', {name: match.transport, id: match.id}) }}"><code>{{ match.id }}</code></a></td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'failures.searched'|trans, flush: true} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+            {% if lookup.transports is empty %}
+                {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'failures.no_transports'|trans, flush: true}) }}
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{ 'transport.name'|trans }}</th><th scope="col">{{ 'field.status'|trans }}</th><th scope="col" class="text-end">{{ 'failures.loaded'|trans }}</th></tr></thead>
+                        <tbody>
+                        {% for name, state in lookup.transports %}
+                            <tr>
+                                <td>{{ name }}</td>
+                                <td>{{ mi_label('failures.state.', state.state) }}{{ ui.sub([state.reason ? mi_label('reason.', state.reason) : null, state.limit_reached ? 'failures.limit_reached'|trans : null]) }}</td>
+                                <td class="text-end">{{ state.loaded }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

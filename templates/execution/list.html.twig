@@ -1,0 +1,112 @@
+{#-
+    Keyset list of the execution admin: finished_at DESC, id DESC, 25/50/100 rows, no total count, slim
+    projection; like the lists of the admin (striped). columns=all adds the optional columns worker, bus, deployment and memory. An invalid filter is rejected visibly; an invalid or foreign cursor
+    restarts at the first page with a notice.
+-#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ 'menu.executions'|trans }}{% endblock %}
+
+{% block content %}
+    {{ include('@VivaceMessengerInsight/partials/result.html.twig') }}
+    {{ include('@VivaceMessengerInsight/partials/filter_error.html.twig') }}
+    {% set keep = {limit: limit}|merge(columns ? {columns: columns} : {}) %}
+    {{ include('@VivaceMessengerInsight/partials/execution_filter.html.twig', {query: query, action: admin.generateUrl('list'), default_period: '7d', extra: keep}) }}
+    {% if page %}
+        {% set base = filter.toQuery()|merge(keep) %}
+        <form method="post" action="{{ admin.generateUrl('batch_remove') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+            {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'menu.executions'|trans, flush: true} %}
+                {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                {% block tools %}
+                    <a class="btn btn-sm {{ columns ? 'btn-secondary' : 'btn-outline-secondary' }}" href="{{ admin.generateUrl('list', filter.toQuery()|merge({limit: limit})|merge(columns ? {} : {columns: 'all'})) }}" aria-pressed="{{ columns ? 'true' : 'false' }}"><i class="fas fa-table-columns" aria-hidden="true"></i> {{ 'list.more_columns'|trans }}</a>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'list.page_size'|trans }}">
+                        {% for size in page_sizes %}<a class="btn {{ size == limit ? 'btn-secondary' : 'btn-outline-secondary' }}" href="{{ admin.generateUrl('list', filter.toQuery()|merge(keep)|merge({limit: size})) }}">{{ size }}</a>{% endfor %}
+                    </div>
+                    {% if can_export and page.items is not empty %}
+                        {% import '@VivaceMessengerInsight/components/export.html.twig' as xp %}
+                        {{ xp.menu(export.limits, 'mi-export') }}
+                    {% endif %}
+                {% endblock %}
+                {% block body %}
+                    {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                    {% if page.cursorRejected %}<div class="callout callout-warning m-3 mb-3" role="alert">{{ 'list.cursor_rejected'|trans }}</div>{% endif %}
+                    {% if filter.isExpensive() %}<div class="callout callout-info m-3 mb-3">{{ 'filter.expensive_active'|trans }}</div>{% endif %}
+                    {% if page.items is empty %}
+                        {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'list.empty'|trans, flush: true}) }}
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    {% if can_delete %}<th scope="col"><span class="visually-hidden">{{ 'list.select'|trans }}</span></th>{% endif %}
+                                    <th scope="col">{{ 'field.outcome'|trans }}</th>
+                                    <th scope="col">{{ 'field.finished_at'|trans }}</th>
+                                    <th scope="col">{{ 'field.message'|trans }}</th>
+                                    <th scope="col">{{ 'field.transport'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'field.attempt'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'field.wait'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'field.queue_latency'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'field.run'|trans }}</th>
+                                    {% if columns %}
+                                        <th scope="col">{{ 'field.worker'|trans }}</th>
+                                        <th scope="col">{{ 'field.bus'|trans }}</th>
+                                        <th scope="col">{{ 'field.version'|trans }}</th>
+                                        <th scope="col" class="text-end">{{ 'field.memory'|trans }}</th>
+                                    {% endif %}
+                                    <th scope="col">{{ 'field.trace_id'|trans }}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in page.items %}
+                                    {% set name = item.label ?? (item.messageClass|mi_short_class) %}
+                                    <tr>
+                                        {% if can_delete %}<td><input class="form-check-input" type="checkbox" name="ids[]" value="{{ item.executionId }}" aria-label="{{ 'list.select'|trans }}"></td>{% endif %}
+                                        <td>{{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: item.outcome}) }}</td>
+                                        <td class="text-nowrap">{{ item.finishedAt|mi_time }}</td>
+                                        <td>
+                                            {% if can_view %}<a href="{{ admin.generateUrl('detail', {execution: item.executionId}) }}" title="{{ item.messageClass }}">{{ name }}</a>{% else %}<span title="{{ item.messageClass }}">{{ name }}</span>{% endif %}
+                                            {{ ui.sub([item.label ? item.messageClass|mi_short_class : null, item.tags|slice(0, 3)|join(', ') ~ (item.tags|length > 3 ? ' +' ~ (item.tags|length - 3) : '')]) }}
+                                        </td>
+                                        <td>{{ item.transport != '' ? item.transport : 'field.sync'|trans }}{{ ui.sub([item.transport != '' and item.executionMode == 'sync' ? 'mode.sync'|trans : null]) }}</td>
+                                        <td class="text-end">{% if item.outcome == 'skipped' or item.attempt is null %}-{% elseif item.attempt >= 2 %}<span class="badge text-bg-warning">{{ item.attempt }}</span>{% else %}{{ item.attempt }}{% endif %}</td>
+                                        <td class="text-end text-nowrap">{{ item.waitMs|mi_duration }}</td>
+                                        <td class="text-end text-nowrap">{{ item.queueLatencyMs|mi_duration }}</td>
+                                        <td class="text-end text-nowrap">{{ item.runMs|mi_duration }}</td>
+                                        {% if columns %}
+                                            <td>{{ item.worker != '' ? item.worker : '-' }}</td>
+                                            <td>{{ item.bus != '' ? item.bus : '-' }}</td>
+                                            <td>{{ item.applicationVersion != '' ? item.applicationVersion : '-' }}</td>
+                                            <td class="text-end text-nowrap">{{ item.memoryPeak|mi_mib }}</td>
+                                        {% endif %}
+                                        <td><a href="{{ admin.generateUrl('list', {period: 'all', trace: item.traceId}) }}" title="{{ item.traceId }}"><code>{{ item.traceId|mi_short_id }}</code></a></td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                {% endblock %}
+                {% block footer %}
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        {% if can_delete and page.items is not empty %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash" aria-hidden="true"></i> {{ 'list.delete_selected'|trans }}</button>{% endif %}
+                        <span class="small text-body-secondary">{{ 'list.keyset_help'|trans }}</span>
+                        <nav class="ms-auto" aria-label="{{ 'list.pagination'|trans }}">
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item{{ page.previousCursor ? '' : ' disabled' }}"><a class="page-link" href="{{ page.previousCursor ? admin.generateUrl('list', base|merge({cursor: page.previousCursor})) : '#' }}">{{ 'list.newer'|trans }}</a></li>
+                                <li class="page-item"><a class="page-link" href="{{ admin.generateUrl('list', base) }}">{{ 'list.first'|trans }}</a></li>
+                                <li class="page-item{{ page.nextCursor ? '' : ' disabled' }}"><a class="page-link" href="{{ page.nextCursor ? admin.generateUrl('list', base|merge({cursor: page.nextCursor})) : '#' }}">{{ 'list.older'|trans }}</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+        </form>
+        {% if can_export and page.items is not empty %}
+            {% import '@VivaceMessengerInsight/components/export.html.twig' as xp %}
+            {{ xp.form('mi-export', admin.generateUrl('export'), filter.toQuery(), export.token) }}
+        {% endif %}
+    {% endif %}
+{% endblock %}

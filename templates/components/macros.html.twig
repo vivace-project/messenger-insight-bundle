@@ -1,0 +1,19 @@
+{#- Small building blocks of the design system: states as icon and text, second lines, key-value rows. -#}
+
+{#- A state without background, never by color alone; the icon stays with the first word. tone: success|warning|danger|primary|muted -#}
+{% macro state(tone, icon, text, title = null) %}
+    {%- set class = {success: 'text-success-emphasis', warning: 'text-warning-emphasis', danger: 'text-danger-emphasis', primary: 'text-primary-emphasis', muted: 'text-body-secondary'}[tone] ?? 'text-body-secondary' -%}
+    <span class="{{ class }} d-inline-flex align-items-baseline gap-1"{% if title %} title="{{ title }}"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ text }}</span></span>
+{%- endmacro %}
+
+{#- The second line of a cell: secondary facts, joined with " - ", empty values left out; title: the full text when shortened -#}
+{% macro sub(parts, title = null) %}
+    {%- set parts = parts|filter(p => p is not null and p is not same as('') and p is not same as(false)) -%}
+    {%- if parts is not empty %}<div class="small fw-normal text-body-secondary"{% if title %} title="{{ title }}"{% endif %}>{{ parts|join(' - ') }}</div>{% endif -%}
+{%- endmacro %}
+
+{#- One row of a key-value table (detail): label as row header on one line -#}
+{% macro row(label, value) %}
+    <tr><th scope="row" class="w-25 text-nowrap fw-normal text-body-secondary">{{ label }}</th><td>{{ value }}</td></tr>
+{%- endmacro %}
+

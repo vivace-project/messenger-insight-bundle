@@ -1,0 +1,784 @@
+menu:
+    dashboard: Dashboard
+    executions: Executions
+    transports: Transports
+    workers: Worker
+    schedules: Schedules
+    statistics: Statistik
+    audit: Audit
+
+title:
+    dashboard: Messenger-Dashboard
+
+breadcrumb:
+    link_execution_list: Executions
+    link_execution_detail: Execution
+    link_execution_failures: Failure-Suche
+    link_execution_remove: Löschen
+    link_execution_batch_remove: Löschen
+    link_audit_entry_list: Audit
+    link_audit_entry_detail: Audit-Eintrag
+
+live:
+    auto: Automatische Aktualisierung
+    pause: Pausieren
+    resume: Fortsetzen
+    refresh: Aktualisieren
+    stale: Nicht aktuell
+    updated: Letzte Aktualisierung
+    refresh_all: Aktualisieren
+    live_on: Live
+    live_off: Live pausiert
+
+snapshot:
+    unavailable: Nicht verfügbar - es wird kein Wert angezeigt statt einer falschen Null.
+    stale: Veraltet
+    computed_at: Stand %time%
+    reason:
+        lock_unavailable: keine Koordination möglich
+        computing: wird neu berechnet
+        query_failed: Abfrage fehlgeschlagen
+        invalid_snapshot: ungültiger Snapshot
+        busy: alle Rechenplätze belegt
+
+outcome:
+    handled: Erfolgreich
+    retrying: Retry
+    failed: Fehlgeschlagen
+    skipped: Übersprungen
+
+mode:
+    async: asynchron
+    sync: synchron
+
+unit:
+    5min: '5 min'
+    hour: Stunde
+    day: Tag
+    week: Woche
+
+period:
+    1h: Letzte Stunde
+    24h: Letzte 24 Stunden
+    today: Heute
+    yesterday: Gestern
+    7d: Letzte 7 Tage
+    last-week: Letzte Kalenderwoche
+    30d: Letzte 30 Tage
+    last-month: Letzter Kalendermonat
+    90d: Letzte 90 Tage
+    all: Alle
+
+dimension:
+    class: Message-Klasse
+    transport: Transport
+    root_tag: Root-Tag
+    mode: Execution-Modus
+    version: Deployment
+
+field:
+    id: ID
+    execution_id: Execution-ID
+    trace_id: Trace-ID
+    message_id: Message-ID
+    correlation_id: Correlation-ID
+    causation_id: Causation-ID
+    action_id: Aktions-ID
+    outcome: Ergebnis
+    finished_at: Beendet
+    message: Message
+    message_class: Message-Klasse
+    label: Label
+    tag: Tag
+    tags: Tags
+    transport: Transport
+    sync: synchron
+    attempt: Versuch
+    wait: Wartezeit
+    queue_latency: Queue-Latenz
+    run: Laufzeit
+    memory: Speicher
+    error: Fehler
+    error_class: Fehlerklasse
+    worker: Worker
+    bus: Bus
+    mode: Execution-Modus
+    version: Deployment
+    schedule: Schedule
+    task: Task
+    run_id: Scheduler-Run
+    skip_reason: Skip-Grund
+    status: Status
+    reason: Begründung
+    payload: Payload
+    redelivery_count: Neuzustellungen
+    dispatched_at: Versendet
+    queued_at: Eingereiht
+    available_at: Verfügbar
+    received_at: Empfangen
+    started_at: Gestartet
+    worker_id: Worker-ID
+
+filter:
+    title: Filter
+    period: Zeitraum
+    from: Von
+    until: Bis (exklusiv)
+    label: Label enthält
+    error: Fehlermeldung enthält
+    worker: Worker beginnt mit
+    min_run: Mindestlaufzeit (ms)
+    min_attempt: Mindestversuch
+    apply: Anwenden
+    reset: Zurücksetzen
+    expensive: Potenziell teurer Filter
+    expensive_help: 'Label, Tag-Pfad, Worker-Präfix, Fehlertext und Worker-ID sind potenziell teure Filter: Sie verlangen einen Zeitraum mit Anfang von höchstens 7 Tagen (7 x 24 Stunden). "Von" und "Bis" ersetzen den Zeitraum.'
+    expensive_active: Ein potenziell teurer Filter ist aktiv; die Abfrage kann länger dauern.
+    invalid: 'Ungültiger Filter "%field%":'
+    transport_placeholder: Name, oder - für synchron
+    more: Weitere Filter
+
+filter_field:
+    period: Zeitraum
+    from: Von
+    until: Bis
+    outcome: Ergebnis
+    class: Message-Klasse
+    transport: Transport
+    tag: Tag
+    label: Label
+    error_class: Fehlerklasse
+    error: Fehlermeldung
+    trace: Trace-ID
+    correlation: Correlation-ID
+    message: Message-ID
+    worker: Worker
+    min_run: Mindestlaufzeit
+    min_attempt: Mindestversuch
+    bus: Bus
+    mode: Execution-Modus
+    version: Deployment
+    run: Scheduler-Run
+    schedule: Schedule
+    task: Task
+    skip_reason: Skip-Grund
+    limit: Seitengrösse
+    action: Aktion
+    source: Quelle
+    status: Status
+    actor: Benutzer
+    target_type: Zieltyp
+    target: Ziel
+    worker_id: Worker-ID
+    group: Gruppierung
+    unit: Einheit
+    sort: Sortierung
+    columns: Spalten
+
+filter_reason:
+    invalid_value: Der Wert ist ungültig.
+    invalid_uuid: Eine UUID wird erwartet.
+    invalid_tag: Der Tag ist ungültig.
+    below_one: Der Wert muss mindestens 1 sein.
+    not_an_integer: Eine ganze Zahl wird erwartet.
+    unknown_mode: Unbekannter Execution-Modus.
+    task_without_schedule: Ein Task verlangt seinen Schedule.
+    unknown_period: Unbekannter Zeitraum.
+    until_not_after_from: '"Bis" muss nach "Von" liegen.'
+    expensive_filter_needs_window: Dieser Filter verlangt einen Zeitraum mit Anfang.
+    not_a_list: Eine Liste wird erwartet.
+    invalid_text: Der Text ist ungültig.
+    invalid_time: Die Zeitangabe ist ungültig.
+    too_many_values: Zu viele Werte.
+    negative: Der Wert darf nicht negativ sein.
+    not_a_single_value: Ein einzelner Wert wird erwartet.
+    out_of_range: Der Wert liegt ausserhalb des erlaubten Bereichs.
+    unknown_parameter: Unbekannter Parameter.
+    root_tag_window: Root-Tag-Gruppen nur für Zeiträume bis 24 Stunden.
+    expensive_window_too_long: Dieser Filter erlaubt höchstens 7 Tage (7 x 24 Stunden).
+
+list:
+    results: '{0} Keine Executions auf dieser Seite|{1} 1 Execution auf dieser Seite|]1,Inf[ %count% Executions auf dieser Seite'
+    page_size: Zeilen pro Seite
+    empty: Keine Einträge für diesen Filter.
+    select: Auswählen
+    delete_selected: Ausgewählte löschen
+    pagination: Seiten
+    newer: Neuere
+    first: Erste Seite
+    older: Ältere
+    cursor_rejected: Der Seitenlink passte nicht zu diesem Filter; die Liste beginnt wieder auf der ersten Seite.
+    keyset_help: Sortiert nach Abschlusszeit; ohne Gesamtzahl. Zwischenzeitlich geschriebene oder gelöschte Einträge können Seiten verschieben.
+    more_columns: Weitere Spalten
+
+dashboard:
+    throughput: Durchsatz pro Stunde (24 Stunden)
+    failures: Letzte Fehler
+    latest: Letzte Verarbeitungen
+    all_failures: Alle Fehler (7 Tage)
+    all_executions: Alle Executions
+    no_failures: Keine fehlgeschlagenen oder erneut versuchten Executions.
+    no_executions: Keine Executions.
+    empty_journal: In den letzten 7 Tagen wurde keine Execution erfasst. Asynchrone Messages werden erfasst, wenn ein Worker sie verarbeitet; synchrone Verarbeitung nur bei aktiviertem Sync-Tracking.
+
+kpi:
+    title: Kennzahlen, letzte 24 Stunden
+    handled: Erfolgreich (24 h)
+    failed: Fehlgeschlagen ohne weiteren Retry (24 h)
+    regular_messages: Gemeldete reguläre Messages
+    failure_messages: Messages in Failure-Transports
+    show_executions: Executions
+    show_transports: Transports
+    without_count: '%count% ohne Count'
+    completion_failure_rate: Abschluss-Fehlerquote
+    completion_failure_rate_help: F / (H + F), keine Message-Erfolgsquote
+    attempt_failure_rate: Versuch-Fehlerquote
+    retry_rate: Retry-Quote
+    attempt_success_rate: Attempt-Erfolgsquote
+    queue_latency: Ø Queue-Latenz
+    run: Ø Laufzeit
+    samples: '%count% Messwerte'
+    skipped: '%count% Inbox-Skips (nicht Teil der Versuche und Quoten).'
+    attempts: Versuche
+    observed: '%count% beobachtete Executions inkl. Skips'
+    throughput: Durchsatz
+    per_minute: '%value% Versuche pro Minute'
+    measure:
+        wait: Wartezeit
+        queue_latency: Queue-Latenz
+        run: Laufzeit
+    memory_help: indikative Prozesswerte
+    mixed_semantics: nicht summierbar (unterschiedliche Count-Semantik)
+    no_attempts: keine Versuche
+    throughput_short: Versuche/min
+    avg: Ø %value%
+    max_samples: max. %max% - %count% Messwerte
+    max_only: max. %max%
+
+throughput:
+    aria: Durchsatz in %count% Intervallen, gestapelt nach Ergebnis
+    maximum: Maximal %count% pro Intervall
+    axis_max: max. %count% je Intervall
+
+statistics:
+    kpis: Kennzahlen
+    throughput: Durchsatz
+    groups: Gruppen
+    totals: Total (separat berechnet)
+    no_groups: Keine Executions im Zeitraum.
+    limit_reached: Nur die ersten %count% Gruppen werden angezeigt.
+    overlapping: 'Root-Tag-Gruppen überlappen: Eine Execution zählt pro Wurzel einmal, eventuell in mehreren Wurzeln. Das Total ist keine Summe der Zeilen.'
+    expensive: Lange Zeiträume und teure Filter können länger dauern.
+    empty_key:
+        class: (keine)
+        transport: synchron (ohne Transport)
+        root_tag: Ohne Tags
+        mode: (keiner)
+        version: (ohne Version)
+    unit: Einheit
+    group_chart: Diagramm nur dieser Gruppe
+    rates_sub: Abschluss %completion% - Retry %retry%
+    sort:
+        attempts: Versuche
+        failed: Fehlgeschlagen
+        attempt_failure_rate: Versuch-Fehlerquote
+        completion_failure_rate: Abschluss-Fehlerquote
+        retry_rate: Retry-Quote
+        wait: Ø Wartezeit
+        queue_latency: Ø Queue-Latenz
+        run: Ø Laufzeit
+        memory: Ø Speicher
+        throughput: Durchsatz
+    refused:
+        root_tag_window: 'Root-Tag-Gruppen gibt es für Zeiträume bis 24 Stunden: Die Auswertung der Tags jeder Execution ist für längere Zeiträume zu aufwendig. Bitte einen kürzeren Zeitraum wählen (z. B. "Letzte 24 Stunden") oder eine andere Gruppierung.'
+
+transport:
+    name: Transport
+    category: Art
+    count: Count
+    semantics: Count-Semantik
+    failure: Failure-Transport
+    category_async: asynchron
+    category_sync: synchron
+    category_failure: Failure
+    category_scheduler: Scheduler
+    unavailable: nicht verfügbar
+    disabled: Die Transport-Integration ist deaktiviert.
+    none: Keine Transports.
+    sum_regular: Reguläre Messages
+    sum_failure: Failure-Messages
+    sum_of: '%count% Transports mit dieser Semantik'
+    without_count: 'Ohne Count: %names%.'
+    count_help: Counts sind die nativen Counts der jeweiligen Transportart; unterschiedliche Count-Semantiken werden nie addiert. Unbekannte, nicht unterstützte, nicht erreichbare und nicht anwendbare Counts sind keine 0.
+    title: Transport %name%
+    overview: Übersicht
+    failure_transport: Failure-Transport
+    class: Implementierung
+    messages: Messages
+    list_unsupported: Dieser Transport kann seine Messages nicht auflisten.
+    listing:
+        unsupported: Auflisten nicht unterstützt.
+        unavailable: Die Messages konnten nicht geladen werden.
+    no_messages: Keine Messages.
+    select: Auswählen
+    queued_at: Eingereiht
+    undecodable: nicht dekodierbar
+    limit_reached: Nur die ersten %count% Messages sind geladen.
+    selection_help: Nur die ausgewählten, aktuell geladenen Messages.
+    message_title: Transport-Message
+    trace_executions: Executions der Trace
+    delay: Verzögerung
+    original: Ursprünglicher Transport
+    manual_retry: Manueller Retry
+    manual_retry_yes: durch manuellen Retry erneut versendet
+    stamps: Stamps
+    outbox: Outbox
+    outbox_for: Outbox für %names%
+    aliases: '{1} 1 Alias|]1,Inf[ %count% Aliase'
+    alias_names: Aliase
+    alias_help: Aliase desselben physischen Ziels teilen Fähigkeiten und Rechte.
+    consumers: Consumer
+    consumers_failure: Failure-Transports werden nicht von Workern konsumiert.
+    no_consumer: kein beobachteter Consumer
+    no_consumer_incomplete: kein Consumer beobachtet (Registry unvollständig)
+    checked_at: Datenstand
+    consumers_none: kein beobachteter Consumer
+    disabled_short: Transport-Integration aus
+    messages_count: Messages
+    group_regular: Reguläre Transports
+    group_failure: Failure-Transports
+    sum: Summe
+    consumers_unknown: 'unbekannt: die Worker-Registry ist nicht lesbar'
+    group_other: Synchron und Scheduler
+
+count:
+    stale: veraltet
+    stale_help: Zuletzt bekannter Count; der aktuelle konnte nicht gelesen werden.
+
+count_state:
+    ok: ok
+    unsupported: nicht unterstützt
+    not_applicable: nicht anwendbar
+    unavailable: nicht erreichbar
+    unknown: unbekannt
+
+count_semantics:
+    doctrine_available: verfügbare Zeilen
+    redis_group_lag: Consumer-Group-Rückstand
+    amqp_ready: bereite Messages
+    in_memory_process: nur dieser Prozess
+    native: nativer Count
+
+capability:
+    list: Liste
+    find: Detail
+    payload: Live-Payload
+    retry: Retry
+    remove: Entfernen
+    supported: verfügbar
+    state:
+        supported: verfügbar
+        unsupported: nicht unterstützt
+        not_applicable: nicht anwendbar
+        disabled: deaktiviert
+        unavailable: nicht verfügbar
+    available: Verfügbare Funktionen
+
+payload:
+    live_not_allowed: Die Live-Payload wird nicht angezeigt (Recht, globale Freigabe oder Transport-Fähigkeit fehlt).
+    unavailable: Keine Payload verfügbar.
+    order_help: Objektschlüssel erscheinen in fester (sortierter) Reihenfolge, unabhängig von der Datenbank; Werte, Typen und Listenreihenfolge bleiben erhalten.
+    state:
+        hidden: Eine Payload wurde erfasst; die Anzeige verlangt das Payload-Recht.
+        not_captured: Es wurde keine Payload erfasst (die Erfassung ist standardmässig aus).
+
+worker:
+    worker: Worker
+    activity: Aktivität
+    freshness: Daten
+    transports: Transports
+    last_seen: Zuletzt gesehen
+    counters: Zähler seit Start
+    journal: Journal
+    unavailable: Die Worker-Registry kann nicht gelesen werden.
+    none: Kein Worker beobachtet.
+    busy: aktiv (%count%)
+    idle: untätig
+    possibly_stalled: möglicherweise blockiert
+    stopping: wird beendet
+    executions: Executions
+    since_start: seit %time%
+    peak: Spitze
+    breaker_open: Journal-Breaker offen
+    journal_errors: '%count% Journal-Fehler'
+    journal_dropped: '%count% verworfene Reports'
+    missing: '%count% Einträge konnten nicht gelesen werden.'
+    truncated: Die Liste ist gekürzt.
+    role:
+        relay: Relay
+        mixed: Worker und Relay
+    freshness_state:
+        fresh: aktuell
+        stale: veraltet
+        unknown: unbekannt
+    registry:
+        ok: Registry lesbar.
+        incomplete: Die Registry ist unvollständig; Worker können fehlen.
+        index_missing: Der Registry-Index fehlt; Worker können fehlen.
+        unavailable: Die Worker-Registry ist nicht verfügbar.
+    help: Die Aktivität zeigt beobachtete Zustellungen, die Aktualität das Alter der Daten. Veraltet bedeutet nicht beendet. Die Registry verspricht keine Vollständigkeit. Zähler zählen seit dem Worker-Start und sind keine Journal-Statistik.
+    counter:
+        received: empfangen
+        not_handled: nicht verarbeitet
+        relay_forwarded: weitergeleitet
+        relay_failed: Weiterleitung fehlgeschlagen
+        inbox_skipped: Inbox-Skips
+        completed_without_handler: ohne Handler
+        failed_before_handler: vor dem Handler fehlgeschlagen
+        tracked_handled: erfolgreich
+        tracked_retrying: Retry
+        tracked_failed: fehlgeschlagen
+        untracked_handled: erfolgreich (nicht erfasst)
+        untracked_retrying: Retry (nicht erfasst)
+        untracked_failed: fehlgeschlagen (nicht erfasst)
+        unclassified_handled: unklassifiziert erfolgreich
+        unclassified_retrying: unklassifiziert Retry
+        unclassified_failed: unklassifiziert fehlgeschlagen
+    concurrency: Parallelität %count%
+    possibly_stalled_help: 'Keine sichere Prozessdiagnose: Ein langer Handler und ein blockierter Prozess sind nicht unterscheidbar.'
+    since: seit %time%
+    untracked: nicht erfasst
+    more_deliveries: weitere aktive Zustellungen
+    cooldown: Cooldown %transport%
+    rate_limited: Rate-Limit %transport% (%count%)
+
+schedule:
+    unavailable: Die Schedules können nicht gelesen werden.
+    none: Keine Schedules.
+    pause_disabled: Pause und Resume sind deaktiviert
+    status:
+        resolved: aufgelöst
+        provider_error: Provider-Fehler
+        not_registered: nicht registriert
+    stateful: zustandsbehaftet (Checkpoint)
+    locked: mit Lock
+    pauses_unknown: Pausenzustand unbekannt
+    paused: pausiert
+    active: aktiv
+    paused_by: von %user% seit %time%
+    resume_at: wird fortgesetzt am %time%
+    resume_at_label: Automatisch fortsetzen am (optional)
+    no_tasks: Keine Tasks.
+    task: Task
+    trigger: Trigger
+    next_runs: Nächste Termine
+    state: Zustand
+    actions: Aktionen
+    task_id_problem: Task-ID nicht eindeutig
+    excluded: von manuellen Triggern ausgeschlossen
+    next_runs_unknown: nicht berechenbar
+    paused_with_schedule: mit dem Schedule pausiert
+    executions: Executions
+    orphans: 'Pausen ohne Task in der Definition: %ids%'
+    runs: Letzte Runs
+    runs_unavailable: Die Run-Historie kann nicht gelesen werden.
+    no_runs: Keine Runs beobachtet.
+    manual: manuell
+    run_executions: '%count% Executions'
+    run_link: Executions des Runs
+    run_status:
+        unknown: unbekannt
+        retrying: Retry
+        failed: fehlgeschlagen
+        partial: teilweise fehlgeschlagen
+        handled: erfolgreich
+        skipped: übersprungen
+    trigger_help: Ein manueller Trigger versendet die Task-Message einmal; er erzeugt keine nativen Scheduler-Events, keine Checkpoint-Änderung und keinen ScheduledStamp.
+    dynamic: dynamischer Provider
+    target: 'Ziel: %transports%'
+    skipped: '{0} kein übersprungener Termin beobachtet|{1} 1 übersprungener Termin|]1,Inf[ %count% übersprungene Termine'
+    last_skipped: zuletzt %time%
+    trigger_unavailable: kein manueller Trigger
+    trigger_unavailable_help: Für diesen Task nicht verfügbar (ausgeschlossen, mehrdeutige ID, dynamischer Provider oder fehlende Fähigkeit).
+    runs_observed: (beobachtet, möglicherweise unvollständig)
+    run_executions_head: Executions
+    trigger_disabled: Manueller Trigger nicht verfügbar
+
+operation:
+    retry: Retry
+    remove: Entfernen
+    execution_delete: Executions löschen
+    schedule_pause: Pausieren
+    schedule_resume: Fortsetzen
+    schedule_trigger: Jetzt auslösen
+    pause: Pausieren
+    resume: Fortsetzen
+    trigger: Manueller Trigger
+
+confirm:
+    title: Bestätigung
+    submit: Bestätigen
+    cancel: Abbrechen
+    retry: '{1} Diese Message erneut versuchen?|]1,Inf[ Diese %count% Messages erneut versuchen?'
+    remove: '{1} Diese Message endgültig entfernen?|]1,Inf[ Diese %count% Messages endgültig entfernen?'
+    schedule_pause: Pausieren? Fällige Termine werden während der Pause übersprungen; bereits versendete oder laufende Messages werden nicht beendet.
+    schedule_resume: Fortsetzen?
+    schedule_trigger: Die Task-Message jetzt einmal versenden? Ausgelöst bedeutet versendet, nicht verarbeitet.
+    execution_delete: '{1} Diese Execution aus dem Journal löschen?|]1,Inf[ Diese %count% Executions aus dem Journal löschen?'
+    execution_delete_help: Die Löschung wird zuerst im Audit festgehalten; Messages in Transports sind nicht betroffen.
+    trigger_paused: Der Schedule oder der Task ist pausiert. Ein manueller Trigger versendet die Message trotzdem.
+    selection: Auswahl (%count%)
+
+status:
+    success: Erfolg
+    partial: Teilerfolg
+    failed: Fehler
+    unknown: unbekannt
+    not_found: nicht gefunden
+    not_processed: nicht bearbeitet
+    pending: ausstehend
+
+result:
+    audit_status: Audit
+    audit_none: kein Audit-Eintrag (nichts wurde geändert)
+    audit_pending: Der Audit-Eintrag konnte nicht abgeschlossen werden; er bleibt als unvollständig erkennbar.
+    duplicate_possible: Duplikat möglich
+    duplicate_possible_help: Die Message wurde möglicherweise doppelt versendet; das Ergebnis konnte nicht bestätigt werden.
+    unknown_help: Ob die Änderung wirksam wurde, liess sich nicht feststellen; vor einer Wiederholung das Ziel prüfen.
+    counts: Elemente
+    requested: '%count% angefordert'
+    deduplicated: '%count% Duplikate entfernt'
+    items: Ergebnisse je Element
+    more_items: '%count% weitere Elemente nicht angezeigt.'
+    triggered_help: Ausgelöst bedeutet versendet, nicht verarbeitet.
+    partial_help: Nur ein Teil der Elemente wurde bearbeitet; die Einzelergebnisse stehen unten. Nicht bearbeitete Elemente werden nicht automatisch wiederholt.
+    batch_counts: '%requested% angefordert:'
+    audit_entry: Audit-Eintrag
+    close: Schliessen
+
+detail:
+    error_class: Fehlerklasse
+    trace_id: Trace
+    sent: Versendet
+    generated: Erzeugt
+    resume_at: Fortsetzung am
+    failure_search: Failure-Messages suchen
+    delete: Löschen
+    trace_list: Alle Executions der Trace
+    tab:
+        overview: Übersicht
+        error: Fehler
+        handlers: Handler
+        payload: Payload
+        trace: Trace
+        flow: Flow
+        run: Scheduler-Run
+        message: Gleiche Message
+    error_code: Code
+    other_failures: Weitere Handler-Fehler
+    frames: Stackframes (ohne Argumente)
+    frames_truncated: Weitere Frames sind nicht gespeichert.
+    no_handlers: Keine Handler-Daten.
+    handler: Handler
+    memory_delta: Speicherdifferenz
+    result: Rückgabe
+    truncated: gekürzt
+    related_limit: Nur %count% zugehörige Executions sind geladen; es kann weitere geben.
+    no_related: Keine zugehörigen Executions.
+    current: diese Execution
+    back: Zurück zur Execution
+    trace_help: Alle beobachteten Versuche der Trace. Hinter einem Transport mit der Stamp-Policy "none" beginnt jede Zustellung eine eigene Trace; eine Outbox-Weiterleitung ist keine fachliche Verarbeitung.
+    paused_yes: trotz Pause ausgelöst
+    paused_no: nicht pausiert
+    run_id: Scheduler-Run
+    paused: Pausenzustand
+    durations: Dauern
+    identities: Identitäten und Zeitpunkte
+    frame_file: Datei
+    trace_transports: 'Die Trace umfasst mehrere Transports (Fan-out oder Transportwechsel): %names%.'
+
+flow:
+    incomplete: Der Flow ist unvollständig.
+    related_limit: Die Grenze zugehöriger Executions ist erreicht.
+    node_limit: Die Knotengrenze ist erreicht.
+    depth_limit: Die Tiefengrenze ist erreicht.
+    cycles: '%count% Zyklen erkannt.'
+    reason:
+        not_found: nicht gefunden
+        no_correlation: keine Correlation
+        partial: teilweise
+    missing: nicht beobachtet
+    executions: '%count% Executions'
+    cycle: Zyklus
+    ambiguous: Vorgänger nicht eindeutig
+    children_truncated: Weitere Folge-Messages werden nicht angezeigt.
+
+failures:
+    matches: '{0} Kein Treffer|{1} 1 Treffer|]1,Inf[ %count% Treffer'
+    complete: vollständige Suche
+    incomplete: unvollständige Suche
+    unique: eindeutig im beobachteten Bereich
+    help: Höchstens 500 geladene Messages je Failure-Transport. Ein Treffer berechtigt zu nichts; jede Aktion prüft erneut.
+    loaded: Geladen
+    limit: Grenze
+    limit_reached: erreicht
+    no_transports: Keine Failure-Transports.
+    state:
+        searched: durchsucht
+        not_searched: nicht durchsucht
+        failed: fehlgeschlagen
+    found: Gefundene Failure-Messages
+    searched: Durchsuchte Failure-Transports
+
+audit:
+    action: Aktion
+    actor: Benutzer
+    source: Quelle
+    target: Ziel
+    target_type: Zieltyp
+    trace: Trace-ID
+    created_at: Zeit
+    finished_at: Abgeschlossen
+    details: Details
+    default_window: 'Ohne Zeitfenster: die letzten 30 Tage.'
+    pending_help: 'unvollständig: das Ergebnis wurde nicht festgehalten'
+    target_link: Execution anzeigen
+    no_archive: Das Audit ist kein revisionssicheres Compliance-Archiv.
+    source_backend: Backend
+    source_cli: Konsole
+    source_api: API
+    action_retry: Retry
+    action_remove: Entfernen
+    action_batch_retry: Batch-Retry
+    action_batch_remove: Batch-Entfernen
+    action_schedule_pause: Pause
+    action_schedule_resume: Fortsetzen
+    action_batch_schedule_resume: Alle fortsetzen
+    action_schedule_trigger: Manueller Trigger
+    action_execution_delete: Execution gelöscht
+    action_batch_execution_delete: Executions gelöscht (Batch)
+    unknown_help: 'Ausgang unbekannt: Ob die Änderung wirksam wurde, liess sich nicht feststellen; vor einer Wiederholung das Ziel prüfen.'
+    partial_help: 'Teilerfolg: nur ein Teil der Elemente wurde bearbeitet; die Einzelergebnisse stehen in den Details.'
+    entry: Eintrag
+    target_type_execution: Execution
+    target_type_schedule: Schedule
+    target_type_schedule_task: Schedule-Task
+    target_type_transport: Transport
+    target_type_transport_message: Transport-Message
+    target_transport: Transport anzeigen
+    target_schedules: Schedules anzeigen
+    action_execution_export: Executions exportiert
+    action_audit_export: Audit exportiert
+    action_journal_prune: Journal bereinigt (Prune)
+    action_orphan_pause_cleanup: Verwaiste Pausen bereinigt
+    target_type_export: Export
+    target_type_journal: Journal
+
+reason:
+    deleted: Gelöscht.
+    not_found: Nicht gefunden (bereits entfernt).
+    invalid_id: Ungültige ID.
+    delete_failed: Die Löschung ist fehlgeschlagen; nichts wurde gelöscht.
+    audit_not_durable: Der Audit-Eintrag konnte nicht dauerhaft geschrieben werden; nichts wurde geändert.
+    audit_unavailable: Das Audit ist nicht verfügbar; nichts wurde geändert.
+    empty_batch: Nichts ausgewählt.
+    batch_limit_exceeded: Zu viele Elemente ausgewählt.
+    not_processed: Nicht bearbeitet.
+    no_selection: Nichts ausgewählt.
+    redispatched: Erneut versendet.
+    redispatched_original_not_removed: Erneut versendet; das Original konnte nicht entfernt werden.
+    removed: Entfernt.
+    lock_timeout: Die Message wird von einer anderen Aktion bearbeitet.
+    lock_unavailable: Kein Lock verfügbar.
+    lock_lost: Der Lock ging verloren; die Aktion wurde abgebrochen.
+    lock_lost_during_action: Der Lock ging während der Aktion verloren.
+    unknown_transport: Unbekannter Transport.
+    transport_unavailable: Transport nicht verfügbar.
+    sender_rejected: Der Ziel-Sender wurde abgelehnt.
+    no_sender: Kein Sender für die Message.
+    sender_guard_unavailable: Die Sender-Prüfung ist nicht verfügbar.
+    undecodable: Die Message ist nicht dekodierbar.
+    dispatch_failed_before_send: Der Versand ist vor dem Senden fehlgeschlagen.
+    dispatch_unconfirmed: Versand nicht bestätigt.
+    persistence_unconfirmed: Persistenz nicht bestätigt.
+    target_persistence_unconfirmed: Persistenz im Ziel nicht bestätigt.
+    removal_unconfirmed: Entfernen nicht bestätigt.
+    reject_unconfirmed: Reject nicht bestätigt.
+    still_present_after_reject: Nach dem Reject noch vorhanden.
+    id_not_confirmed: Die Message-ID konnte nicht bestätigt werden.
+    non_canonical_id: Nicht kanonische Message-ID.
+    send_unobserved: Versand nicht beobachtet.
+    target_transaction_open: Offene Transaktion im Ziel.
+    routing_error: Routing-Fehler.
+    concurrent_change: Gleichzeitig geändert.
+    paused: Pausiert.
+    resumed: Fortgesetzt.
+    not_paused: Nicht pausiert.
+    invalid_scope: Ungültiger Schedule oder Task.
+    resume_at_not_in_future: Der Fortsetzungszeitpunkt muss in der Zukunft liegen.
+    invalid_resume_at: Ungültiger Fortsetzungszeitpunkt.
+    invalid_reason: Die Begründung ist zu lang oder ungültig.
+    pause_store_unavailable: Der Pausenspeicher ist nicht verfügbar.
+    unknown_schedule: Unbekannter Schedule.
+    unknown_task: Unbekannter Task.
+    provider_error: Der Schedule-Provider ist fehlgeschlagen.
+    triggered: Ausgelöst.
+    sent: Versendet.
+    no_messages: Keine Messages.
+    message_limit_exceeded: Zu viele Messages.
+    lease_not_safe: Die Lock-Lease ist für eine sichere Ausführung zu kurz.
+    lock_store_unavailable: Kein geeigneter Lock-Store.
+    not_a_failure_transport: Nur für Failure-Transports.
+    remove_not_enabled: Entfernen ist für diesen Transport nicht freigegeben.
+    process_local_transport: Prozesslokaler Transport.
+    receiver_not_verified: Der Receiver konnte nicht geprüft werden.
+    alias_conflict: Aliase desselben Ziels haben widersprüchliche Einstellungen.
+    amqp_no_remove_by_id: AMQP kann keine einzelne Message entfernen.
+    not_listable: Nicht auflistbar.
+    not_count_aware: Kein Count verfügbar.
+    payload_view_disabled: Live-Payload-Anzeige deaktiviert.
+    trigger_disabled: Manuelle Trigger sind deaktiviert.
+    task_excluded: Der Task ist von manuellen Triggern ausgeschlossen.
+    ambiguous_task: Die Task-ID ist nicht eindeutig.
+    dynamic_provider_not_allowed: Dynamische Provider sind nicht erlaubt.
+    transport_override_not_allowed: Der Transport kann nicht überschrieben werden.
+    sync_transport: Synchroner Transport.
+    scheduler_transport: Scheduler-Transport.
+    redis_semantics_unknown: Unbekannte Redis-Count-Semantik.
+    listing_failed: Auflisten fehlgeschlagen.
+    count_failed: Count fehlgeschlagen.
+    delete_unconfirmed: Die Verbindung brach während der Löschung ab; ob gelöscht wurde, ist unbekannt.
+    completed: abgeschlossen
+    not_computable: Der Trigger liefert keinen berechenbaren nächsten Termin.
+    not_copyable: Der Trigger lässt sich für die Berechnung nicht gefahrlos kopieren.
+    export_empty: Für diesen Filter gibt es nichts zu exportieren.
+    export_invalid_format: Dieses Exportformat gibt es hier nicht.
+    export_format_not_supported: Dieses Exportformat gibt es hier nicht.
+    export_audit_unavailable: Das Audit ist nicht verfügbar; es wurde nichts exportiert.
+    export_audit_not_durable: Der Audit-Eintrag konnte nicht dauerhaft geschrieben werden; es wurde nichts exportiert.
+
+journal:
+    unavailable: Das Journal kann im Moment nicht gelesen werden. Statt eines leeren Ergebnisses wird keines angezeigt; bitte später erneut versuchen.
+
+freshness:
+    fresh: Stand %time%
+    stale: Veraltet - Stand %time%
+    failed: Aktualisierung fehlgeschlagen - angezeigt wird der letzte Stand
+
+json:
+    copy: Kopieren
+
+export:
+    button: Exportieren
+    format:
+        csv: CSV
+        json: JSON
+        xlsx: Excel (XLSX)
+    max_rows: höchstens %limit% Zeilen
+    help: Mit dem aktuellen Filter, ohne Payloads, Handler-Ergebnisse und Stacktraces; der Export wird im Audit festgehalten.
+    limit_title: Export über dem Limit
+    limit_text: Der Filter trifft mehr Einträge, als ein %format%-Export enthalten darf (höchstens %limit% Zeilen). Es wurde nichts exportiert.
+    limit_choice: Sie können den Filter eingrenzen oder ausdrücklich nur die neuesten %limit% Einträge exportieren; der Dateiname und das Audit kennzeichnen den Export als begrenzt.
+    limit_submit: Neueste %limit% exportieren
+    limit_back: Zurück zum Filter
+    statistics_help: 'Gruppentabelle mit diesem Filter als CSV: nur aggregierte Werte, mit separat berechnetem Total.'

@@ -1,0 +1,80 @@
+{#-
+    Workers of the registry: activity (observed deliveries) separate from the freshness of the data, the
+    registry state without a promise of completeness, operational counters since the worker start (no journal
+    statistics). Variables: workers ({ok, value}), full (bool, worker page), can_list.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% set full = full|default(false) %}
+{% set unavailable = not workers.ok or workers.value is null or workers.value.state.value == 'unavailable' %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {state: unavailable ? 'unavailable' : 'fresh', snapshot: null}) }}
+{% if not unavailable %}
+    {% set list = workers.value %}
+    {% if list.state.value != 'ok' or list.truncated or list.missingIds is not empty %}
+        <div class="callout callout-info m-3 mb-3">
+            {{ ('worker.registry.' ~ list.state.value)|trans }}{% if list.missingIds is not empty %} {{ 'worker.missing'|trans({'%count%': list.missingIds|length}) }}{% endif %}{% if list.truncated %} {{ 'worker.truncated'|trans }}{% endif %}
+        </div>
+    {% endif %}
+    {% if list.workers is empty %}
+        {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'worker.none'|trans, flush: true}) }}
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">{{ 'worker.worker'|trans }}</th>
+                    <th scope="col">{{ 'worker.activity'|trans }}</th>
+                    <th scope="col">{{ 'worker.freshness'|trans }}</th>
+                    {% if full %}
+                        <th scope="col">{{ 'worker.counters'|trans }}</th>
+                        <th scope="col" class="text-end">{{ 'field.memory'|trans }}</th>
+                    {% endif %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for worker in list.workers %}
+                    <tr>
+                        <td>
+                            {% if can_list %}<a href="{{ path('vivace_messenger_insight_execution_list', {period: '24h', worker_id: worker.id}) }}" title="{{ 'worker.executions'|trans }}">{{ worker.label() }}</a>{% else %}<span title="{{ worker.id }}">{{ worker.label() }}</span>{% endif %}
+                            {{ ui.sub([
+                                worker.transports|join(', '),
+                                worker.role() != 'worker' ? ('worker.role.' ~ worker.role())|trans : null,
+                                full and worker.concurrency ? 'worker.concurrency'|trans({'%count%': worker.concurrency}) : null,
+                                full ? worker.applicationVersion : null,
+                                full ? 'worker.since_start'|trans({'%time%': worker.startedAtMs|mi_ms_time}) : null,
+                            ]) }}
+                        </td>
+                        <td>
+                            {% if worker.stopping %}{{ ui.state('muted', 'fa-power-off', 'worker.stopping'|trans) }}
+                            {% elseif worker.activity.value == 'busy' %}{{ ui.state('primary', 'fa-spinner', 'worker.busy'|trans({'%count%': worker.activeCount})) }}
+                            {% else %}{{ ui.state('muted', 'fa-pause', 'worker.idle'|trans) }}{% endif %}
+                            {% if worker.possiblyStalled %}<div>{{ ui.state('warning', 'fa-triangle-exclamation', 'worker.possibly_stalled'|trans, 'worker.possibly_stalled_help'|trans) }}</div>{% endif %}
+                            {% if full %}
+                                {{ ui.sub(worker.activeDeliveries|slice(0, 3)|map(d => d.transport ~ ': ' ~ (d.message_class ? d.message_class|mi_short_class : '?'))) }}
+                                {{ ui.sub(worker.cooldowns|map((c, t) => 'worker.cooldown'|trans({'%transport%': t}))|merge(worker.rateLimits|map((l, t) => 'worker.rate_limited'|trans({'%transport%': t, '%count%': l.count})))) }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set f = worker.freshness.value %}
+                            {{ ui.state(f == 'stale' ? 'warning' : 'muted', f == 'fresh' ? 'fa-circle-check' : (f == 'stale' ? 'fa-clock-rotate-left' : 'fa-circle-question'), ('worker.freshness_state.' ~ f)|trans) }}
+                            {{ ui.sub([worker.lastSeenAtMs|mi_ms_time]) }}
+                        </td>
+                        {% if full %}
+                            <td>
+                                {{ worker.counters|filter(v => v > 0)|map((v, k) => ('worker.counter.' ~ k)|trans ~ ' ' ~ v)|join(' - ') ?: '-' }}
+                                {% set journal = [
+                                    worker.journal.breaker_open ? 'worker.breaker_open'|trans : null,
+                                    worker.journal.errors + worker.journal.executor_errors > 0 ? 'worker.journal_errors'|trans({'%count%': worker.journal.errors + worker.journal.executor_errors}) : null,
+                                    worker.journal.dropped + worker.journal.executor_dropped > 0 ? 'worker.journal_dropped'|trans({'%count%': worker.journal.dropped + worker.journal.executor_dropped}) : null,
+                                ]|filter(v => v is not null) %}
+                                {% if journal is not empty %}<div>{{ ui.state('warning', 'fa-triangle-exclamation', journal|join(' - ')) }}</div>{% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">{{ worker.memory.usage|mi_mib }}{{ ui.sub(['worker.peak'|trans ~ ' ' ~ worker.memory.peak|mi_mib]) }}</td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endif %}

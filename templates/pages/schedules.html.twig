@@ -1,0 +1,17 @@
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ 'menu.schedules'|trans }}{% endblock %}
+
+{% block live_toolbar %}{% endblock %}{# the live controls sit in the one header row of the schedules #}
+
+{% block page_content %}
+    <div data-vivace-messenger-insight-refresh-target="fragment" data-url="{{ path('vivace_messenger_insight_fragment', {section: 'schedules'}) }}" data-interval="30" data-mi-failed-title="{{ 'freshness.failed'|trans }}">
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-2">
+            {{ include('@VivaceMessengerInsight/partials/freshness.html.twig', {state: 'fresh'}) }}
+            {{ include('@VivaceMessengerInsight/partials/live_controls.html.twig') }}
+        </div>
+        <div data-mi-content>{{ include('@VivaceMessengerInsight/fragment/schedules.html.twig') }}</div>
+    </div>
+    <p class="small text-body-secondary">{{ 'schedule.trigger_help'|trans }}</p>
+{% endblock %}

@@ -1,0 +1,138 @@
+{#-
+    Schedules: one card per schedule, its state and the pause action in the header; the tasks with
+    trigger, next computed dates and only a state that differs from the schedule (as second lines of the task); the observed (possibly incomplete) runs
+    as a second table, only when there are any; properties of the schedule in the footer. The columns have the same
+    widths in every card. Actions only with role and capability, each a POST with CSRF and a confirmation step.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% set data = schedules %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {state: data.ok ? 'fresh' : 'unavailable', snapshot: null}) }}
+{% if data.ok %}
+    {% if data.views is empty %}
+        <div class="card card-outline card-primary mb-3"><div class="card-body">{{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'schedule.none'|trans}) }}</div></div>
+    {% endif %}
+    {% if not data.can_pause and data.pause is not null and not data.pause.isSupported() %}
+        <div class="callout callout-info">{{ 'schedule.pause_disabled'|trans }}: {{ mi_label('reason.', data.pause.reason) }}</div>
+    {% endif %}
+    {% if data.trigger_base is not null and not data.trigger_base.isSupported() %}
+        <div class="callout callout-info">{{ 'schedule.trigger_disabled'|trans }}: {{ mi_label('reason.', data.trigger_base.reason) }}</div>
+    {% endif %}
+    {% for view in data.views %}
+        {% set schedulePause = view.pauses|filter(p => p.taskId is null)|first %}
+        {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: view.name, flush: true, variant: view.status == 'resolved' ? 'primary' : 'warning'} %}
+            {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+            {% block tools %}
+                {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                {% if view.status != 'resolved' %}{{ ui.state('warning', 'fa-triangle-exclamation', mi_label('schedule.status.', view.status)) }}{% endif %}
+                {% if schedulePause %}{{ ui.state('warning', 'fa-pause', 'schedule.paused'|trans) }}
+                {% else %}{{ ui.state('success', 'fa-play', 'schedule.active'|trans) }}{% endif %}
+                {% if data.can_pause %}{{ include('@VivaceMessengerInsight/partials/schedule_action.html.twig', {operation: schedulePause ? 'resume' : 'pause', schedule: view.name, task: null}) }}{% endif %}
+            {% endblock %}
+            {% block body %}
+                {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                {% if schedulePause %}
+                    <div class="callout callout-warning m-3 mb-3">
+                        {{ 'schedule.paused'|trans|capitalize }} {{ include('@VivaceMessengerInsight/partials/pause_details.html.twig', {pause: schedulePause, as: 'text'}) }}
+                    </div>
+                {% endif %}
+                {% if not view.pausesKnown or view.orphanPauses is not empty %}
+                    <div class="callout callout-warning m-3 mb-3">
+                        {{ [not view.pausesKnown ? 'schedule.pauses_unknown'|trans : null, view.orphanPauses is not empty ? 'schedule.orphans'|trans({'%ids%': view.orphanPauses|join(', ')}) : null]|filter(v => v is not null)|join(' - ') }}
+                    </div>
+                {% endif %}
+                {% if view.tasks is empty %}
+                    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'schedule.no_tasks'|trans, flush: true}) }}
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th scope="col" class="w-25">{{ 'schedule.task'|trans }}</th>
+                                <th scope="col" class="w-25">{{ 'schedule.trigger'|trans }}</th>
+                                <th scope="col" class="w-25">{{ 'schedule.next_runs'|trans }}</th>
+                                <th scope="col" class="w-25 text-end"><span class="visually-hidden">{{ 'schedule.actions'|trans }}</span></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for task in view.tasks %}
+                                {% set taskPause = view.pauses|filter(p => p.taskId == task.id)|first %}
+                                <tr>
+                                    <td>
+                                        {% if can_list %}<a href="{{ path('vivace_messenger_insight_execution_list', {period: '7d', schedule: view.name, task: task.id}) }}" title="{{ 'schedule.executions'|trans }}"><code>{{ task.id }}</code></a>{% else %}<code>{{ task.id }}</code>{% endif %}
+                                        {{ ui.sub([
+                                            task.messageClasses|map(c => c|mi_short_class)|join(', '),
+                                            task.ambiguous or task.explicitIdInvalid ? 'schedule.task_id_problem'|trans : null,
+                                            task.excluded ? 'schedule.excluded'|trans : null,
+                                            task.isDynamic() ? 'schedule.dynamic'|trans : null,
+                                        ]) }}
+                                        {% if taskPause %}
+                                            <div>{{ ui.state('warning', 'fa-pause', 'schedule.paused'|trans) }}</div>
+                                            {{ include('@VivaceMessengerInsight/partials/pause_details.html.twig', {pause: taskPause}) }}
+                                        {% elseif schedulePause %}{{ ui.sub(['schedule.paused_with_schedule'|trans]) }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ task.trigger }}
+                                        {{ ui.sub([
+                                            task.timezone ? task.timezone ~ ' (UTC' ~ 'now'|date('P', task.timezone) ~ ')' : null,
+                                            task.transports is not empty ? 'schedule.target'|trans({'%transports%': task.transports|join(', ')}) : null,
+                                        ]) }}
+                                    </td>
+                                    <td class="text-nowrap">
+                                        {% if task.nextRunsState == 'computed' %}
+                                            {#- three dates visible, all computed dates with their UTC offset in the tooltip (repeated hour at the DST change) -#}
+                                            <span title="{{ task.nextRuns|map(r => r|date('Y-m-d H:i:s P', mi_timezone()))|join(' | ') }}">{{ task.nextRuns is empty ? '-' : task.nextRuns|first|mi_time(false) }}</span>
+                                            {{ ui.sub(task.nextRuns|slice(1, 2)|map(r => r|mi_time(false))|merge(task.nextRuns|length > 3 ? ['+' ~ (task.nextRuns|length - 3)] : [])) }}
+                                        {% else %}<span class="text-body-secondary"{% if task.nextRunsReason %} title="{{ mi_label('reason.', task.nextRunsReason) }}"{% endif %}>{{ 'schedule.next_runs_unknown'|trans }}</span>{% endif %}
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        {% if data.can_pause %}{{ include('@VivaceMessengerInsight/partials/schedule_action.html.twig', {operation: taskPause ? 'resume' : 'pause', schedule: view.name, task: task.id}) }}{% endif %}
+                                        {% set cap = data.trigger[view.name ~ '|' ~ task.id] ?? null %}
+                                        {% if data.can_trigger and cap and cap.isSupported() %}{{ include('@VivaceMessengerInsight/partials/schedule_action.html.twig', {operation: 'trigger', schedule: view.name, task: task.id}) }}
+                                        {% elseif data.can_trigger and cap %}<div class="small text-body-secondary" title="{{ 'schedule.trigger_unavailable_help'|trans }}">{{ 'schedule.trigger_unavailable'|trans }}: {{ mi_label('reason.', cap.reason) }}</div>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+                {% set runs = data.runs[view.name] ?? null %}
+                {% if runs is not empty %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th scope="col" class="w-25">{{ 'schedule.runs'|trans }} {{ 'schedule.runs_observed'|trans }}</th>
+                                <th scope="col" class="w-25">{{ 'schedule.task'|trans }}</th>
+                                <th scope="col" class="w-25">{{ 'field.status'|trans }}</th>
+                                <th scope="col" class="text-end">{{ 'schedule.run_executions_head'|trans }}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for run in runs %}
+                                <tr>
+                                    <td class="text-nowrap">{% if can_list %}<a href="{{ path('vivace_messenger_insight_execution_list', {period: 'all', run: run.runId}) }}" title="{{ 'schedule.run_link'|trans }}">{{ run.triggeredAt|mi_time(false) }}</a>{% else %}{{ run.triggeredAt|mi_time(false) }}{% endif %}{{ ui.sub([run.manual ? 'schedule.manual'|trans : null]) }}</td>
+                                    <td><code>{{ run.taskId }}</code></td>
+                                    <td>{{ mi_label('schedule.run_status.', run.status) }}</td>
+                                    <td class="text-end">{{ run.executions }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endblock %}
+            {% block footer %}
+                {% set runs = data.runs[view.name] ?? null %}
+                {% set facts = [
+                    view.stateful ? 'schedule.stateful'|trans : null,
+                    view.locked ? 'schedule.locked'|trans : null,
+                    runs is null ? 'schedule.runs_unavailable'|trans : (runs is empty ? 'schedule.no_runs'|trans : null),
+                ]|filter(v => v is not null) %}
+                {% if facts is not empty %}<span class="small text-body-secondary">{{ facts|join(' - ') }}</span>{% endif %}
+            {% endblock %}
+        {% endembed %}
+    {% endfor %}
+{% endif %}

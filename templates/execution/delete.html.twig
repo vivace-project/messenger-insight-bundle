@@ -1,0 +1,31 @@
+{#- Confirmation of an execution deletion (single or batch): nothing is deleted before the confirmed POST. -#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ 'operation.execution_delete'|trans }}{% endblock %}
+
+{% block content %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'operation.execution_delete'|trans, variant: 'danger'} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            <form method="post" action="{{ batch ? admin.generateUrl('batch_remove') : admin.generateUrl('remove', {execution: ids|first}) }}" id="mi-confirm">
+                <p>{{ 'confirm.execution_delete'|trans({'%count%': ids|length}) }}</p>
+                {% if items is not empty %}
+                    <ul>{% for item in items %}<li>{{ item.label ?? item.messageClass }} - {{ item.finishedAt|mi_time }} - {{ ('outcome.' ~ item.outcome)|trans }}</li>{% endfor %}</ul>
+                {% elseif ids|length > 0 %}
+                    <details class="mb-3"><summary>{{ 'confirm.selection'|trans({'%count%': ids|length}) }}</summary><ul class="mb-0">{% for id in ids|slice(0, 50) %}<li><code>{{ id }}</code></li>{% endfor %}</ul></details>
+                {% endif %}
+                <p class="text-body-secondary mb-0">{{ 'confirm.execution_delete_help'|trans }}</p>
+                <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+                <input type="hidden" name="confirmed" value="1">
+                {% if batch %}{% for id in ids %}<input type="hidden" name="ids[]" value="{{ id }}">{% endfor %}{% endif %}
+            </form>
+        {% endblock %}
+        {% block footer %}
+            <div class="d-flex gap-2">
+                <button type="submit" form="mi-confirm" class="btn btn-danger">{{ 'confirm.submit'|trans }}</button>
+                <a class="btn btn-outline-secondary" href="{{ admin.generateUrl('list') }}">{{ 'confirm.cancel'|trans }}</a>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% if error %}
+    <div class="alert alert-danger" role="alert" data-mi-filter-error><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ 'filter.invalid'|trans({'%field%': mi_label('filter_field.', error.field)}) }} {{ mi_label('filter_reason.', error.reason) }}</div>
+{% endif %}

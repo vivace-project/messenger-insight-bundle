@@ -1,0 +1,42 @@
+{#-
+    The trace of one execution as AdminLTE timeline: the observed attempts in time order, a date label when
+    the day changes, the outcome as icon and badge, transport and attempt per entry, the current entry marked. Several
+    transports in one trace (fan-out or a transport change) are named; nothing is invented between observations.
+    Variables: related (RelatedList, at most 200), current_id, admin.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% if related.limitReached %}<div class="callout callout-info m-3 mb-3">{{ 'detail.related_limit'|trans({'%count%': related.limit}) }}</div>{% endif %}
+{% if related.items is empty %}
+    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'detail.no_related'|trans, flush: true}) }}
+{% else %}
+    {% set transports = related.items|map(i => i.transport != '' ? i.transport : 'field.sync'|trans)|reduce((names, t) => t in names ? names : names|merge([t]), []) %}
+    {% if transports|length > 1 %}<div class="callout callout-info m-3 mb-0">{{ 'detail.trace_transports'|trans({'%names%': transports|join(', ')}) }}</div>{% endif %}
+    {% set icons = {handled: ['fa-check', 'text-bg-success'], retrying: ['fa-rotate-right', 'text-bg-warning'], failed: ['fa-xmark', 'text-bg-danger'], skipped: ['fa-forward', 'text-bg-secondary']} %}
+    <div class="timeline mb-0 p-3">
+        {% set day = null %}
+        {% for item in related.items %}
+            {% set time = item.finishedAt|mi_time %}
+            {% if time|slice(0, 10) != day %}
+                {% set day = time|slice(0, 10) %}
+                <div class="time-label"><span class="text-bg-secondary">{{ day }}</span></div>
+            {% endif %}
+            {% set current = item.executionId == current_id %}
+            {% set icon = icons[item.outcome] ?? ['fa-circle', 'text-bg-secondary'] %}
+            {% set name = item.label ?? (item.messageClass|mi_short_class) %}
+            <div>
+                <i class="timeline-icon fas {{ icon[0] }} {{ icon[1] }}" aria-hidden="true"></i>
+                <div class="timeline-item{{ current ? ' border border-primary' : '' }}"{% if current %} aria-current="true"{% endif %}>
+                    <span class="time"><i class="fas fa-clock" aria-hidden="true"></i> {{ time|slice(11) }}</span>
+                    <h3 class="timeline-header">{% if current %}<span class="fw-semibold text-body">{{ name }}</span>{% else %}<a href="{{ admin.generateUrl('detail', {execution: item.executionId}) }}">{{ name }}</a>{% endif %}</h3>
+                    <div class="timeline-body">
+                        {{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: item.outcome}) }}
+                        {{ [item.transport != '' ? item.transport : 'field.sync'|trans, item.attempt is not null ? 'field.attempt'|trans ~ ' ' ~ item.attempt : null, item.errorClass != '' ? item.errorClass|mi_short_class : null]|filter(v => v is not null)|join(' - ') }}
+                        {{ ui.sub([current ? 'detail.current'|trans : null]) }}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        <div><i class="timeline-icon fas fa-clock text-bg-secondary" aria-hidden="true"></i></div>
+    </div>
+{% endif %}

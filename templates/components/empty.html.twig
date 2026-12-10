@@ -1,0 +1,2 @@
+{#- Empty state of a card: one sentence. Variables: text, flush (inside a card body without padding). -#}
+<p class="text-body-secondary mb-0{{ flush|default(false) ? ' p-3' : '' }}">{{ text }}</p>

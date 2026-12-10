@@ -1,0 +1,12 @@
+{#-
+    The facts of one stored pause in one line: who and since when, reason, automatic end and the observed
+    skips with the last one. Variables: pause (PauseRow), as ('sub': second line of a cell, default; 'text': plain text).
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{%- set facts = [
+    'schedule.paused_by'|trans({'%user%': pause.pausedBy, '%time%': pause.pausedAt|mi_time(false)}),
+    pause.reason,
+    pause.resumeAt ? 'schedule.resume_at'|trans({'%time%': pause.resumeAt|mi_time(false)}) : null,
+    'schedule.skipped'|trans({'%count%': pause.skippedCount}) ~ (pause.lastSkippedAt ? ', ' ~ 'schedule.last_skipped'|trans({'%time%': pause.lastSkippedAt|mi_time(false)}) : ''),
+]|filter(v => v is not null and v != '') -%}
+{%- if (as|default('sub')) == 'text' -%}{{ facts|join(' - ') }}{%- else -%}<div class="small fw-normal text-body-secondary">{{ facts|join(' - ') }}</div>{%- endif -%}

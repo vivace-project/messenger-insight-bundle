@@ -1,0 +1,36 @@
+{#-
+    Export action of a card: a dropdown in the card tools, one entry per format with its row limit; the
+    entries submit a separate POST form with the current filter and a CSRF token (no confirmation page: nothing changes
+    except the audit entry; a result above the limit leads to the limit page).
+-#}
+{% macro menu(formats, form_id) %}
+    {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+    <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-download" aria-hidden="true"></i> {{ 'export.button'|trans }}</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            {% for format, limit in formats %}
+                <li><button type="submit" form="{{ form_id }}" name="format" value="{{ format }}" class="dropdown-item">{{ ('export.format.' ~ format)|trans }}<div class="small text-body-secondary">{{ 'export.max_rows'|trans({'%limit%': limit|number_format(0, '.', "'")}) }}</div></button></li>
+            {% endfor %}
+            <li><hr class="dropdown-divider"></li>
+            <li><span class="dropdown-item-text small text-body-secondary">{{ 'export.help'|trans }}</span></li>
+        </ul>
+    </div>
+{% endmacro %}
+
+{% macro form(id, action, fields, token) %}
+    <form method="post" action="{{ action }}" id="{{ id }}" class="d-none">
+        <input type="hidden" name="_token" value="{{ csrf_token(token) }}">
+        {{ _self.hidden(fields) }}
+    </form>
+{% endmacro %}
+
+{#- hidden inputs of a query; lists as name[] -#}
+{% macro hidden(fields) %}
+    {%- for name, value in fields -%}
+        {%- if value is iterable -%}
+            {%- for item in value %}<input type="hidden" name="{{ name }}[]" value="{{ item }}">{% endfor -%}
+        {%- elseif value is not null -%}
+            <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {%- endif -%}
+    {%- endfor -%}
+{% endmacro %}

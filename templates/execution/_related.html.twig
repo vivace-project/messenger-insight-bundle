@@ -1,0 +1,36 @@
+{#- Related executions (at most 200) as a table; the current one marked; a reached limit named. -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% if related.limitReached %}<div class="callout callout-info m-3 mb-3">{{ 'detail.related_limit'|trans({'%count%': related.limit}) }}</div>{% endif %}
+{% if related.items is empty %}
+    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'detail.no_related'|trans, flush: true}) }}
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+            <tr>
+                <th scope="col">{{ 'field.finished_at'|trans }}</th>
+                <th scope="col">{{ 'field.outcome'|trans }}</th>
+                <th scope="col">{{ 'field.message'|trans }}</th>
+                <th scope="col">{{ 'field.transport'|trans }}</th>
+                <th scope="col" class="text-end">{{ 'field.attempt'|trans }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in related.items %}
+                {% set current = item.executionId == current_id %}
+                <tr{% if current %} class="table-active" aria-current="true"{% endif %}>
+                    <td class="text-nowrap">{{ item.finishedAt|mi_time }}</td>
+                    <td>{{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: item.outcome}) }}</td>
+                    <td>
+                        {% if current %}<span class="fw-semibold">{{ item.label ?? (item.messageClass|mi_short_class) }}</span>{% else %}<a href="{{ admin.generateUrl('detail', {execution: item.executionId}) }}">{{ item.label ?? (item.messageClass|mi_short_class) }}</a>{% endif %}
+                        {{ ui.sub([current ? 'detail.current'|trans : null, item.errorClass != '' ? item.errorClass|mi_short_class : null]) }}
+                    </td>
+                    <td>{{ item.transport != '' ? item.transport : 'field.sync'|trans }}</td>
+                    <td class="text-end">{{ item.attempt ?? '-' }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

@@ -1,0 +1,14 @@
+{#-
+    The one state indicator of a live area (card header or toolbar): the time of the data, as warning when the data is
+    stale (a recomputation runs, the query failed or the last refresh failed). Never extra rows in the content: the
+    layout stays stable. Variables: state (fresh|stale|unavailable, default fresh), time (DateTimeInterface|null),
+    reason (code|null). The refresh controller updates it from the meta element of every new fragment.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% set state = state|default('fresh') %}
+{% set time = time|default(null) %}
+{% set label = time ? time|date('H:i:s', mi_timezone()) : 'now'|date('H:i:s', mi_timezone()) %}
+{% set title = state == 'stale'
+    ? 'freshness.stale'|trans({'%time%': label}) ~ (reason|default(null) ? ' - ' ~ mi_label('snapshot.reason.', reason) : '')
+    : (state == 'unavailable' ? 'snapshot.unavailable'|trans : 'freshness.fresh'|trans({'%time%': label})) %}
+<small class="d-inline-flex align-items-center gap-1 text-nowrap lh-1 {{ state == 'fresh' ? 'text-body-secondary' : 'text-warning-emphasis' }}" data-mi-indicator title="{{ title }}"><i class="fas {{ state == 'fresh' ? 'fa-clock' : 'fa-clock-rotate-left' }}" aria-hidden="true" data-mi-icon></i><span data-mi-time>{{ label }}</span><span class="visually-hidden" data-mi-state-text>{{ state == 'fresh' ? '' : title }}</span></small>

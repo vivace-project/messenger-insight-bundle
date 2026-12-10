@@ -1,0 +1,3 @@
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: failures}) }}
+{% if failures.value is not null %}{{ include('@VivaceMessengerInsight/partials/executions_table.html.twig', {items: failures.value, errors: true}) }}{% endif %}

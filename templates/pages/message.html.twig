@@ -1,0 +1,60 @@
+{#- One transport message: metadata as a key-value table, the live payload only with right and release. -#}
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ message.decodable ? (message.label ?? (message.messageClass|mi_short_class)) : 'transport.undecodable'|trans }}{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ path('vivace_messenger_insight_transports') }}">{{ 'menu.transports'|trans }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ path('vivace_messenger_insight_transport', {name: info.name}) }}">{{ info.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><span>{{ message.id|u.truncate(24, '...') }}</span></li>
+{% endblock %}
+
+{% block actions %}
+    {% for operation, offer in {retry: retry, remove: remove} %}
+        {% if offer.offered %}
+            <li>
+                <form method="post" action="{{ path('vivace_messenger_insight_message_action', {name: info.name}) }}" class="d-inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('vivace_messenger_insight_message_action') }}">
+                    <input type="hidden" name="ids[]" value="{{ message.id }}">
+                    <button type="submit" name="operation" value="{{ operation }}" class="btn btn-sm {{ operation == 'remove' ? 'btn-outline-danger' : 'btn-primary' }}"><i class="fas {{ operation == 'remove' ? 'fa-trash' : 'fa-rotate-right' }}" aria-hidden="true"></i> {{ ('operation.' ~ operation)|trans }}</button>
+                </form>
+            </li>
+        {% endif %}
+    {% endfor %}
+{% endblock %}
+
+{% block page_content %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'transport.message_title'|trans, flush: true} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+            <table class="table mb-0">
+                <tbody>
+                {% set id %}<code>{{ message.id }}</code>{% endset %}{{ ui.row('field.id'|trans, id) }}
+                {{ ui.row('field.message_class'|trans, message.messageClass ?? '-') }}
+                {% set trace %}{% if message.traceId %}<code>{{ message.traceId }}</code>{% if can_list %}<div class="small"><a href="{{ path('vivace_messenger_insight_execution_list', {period: 'all', trace: message.traceId}) }}">{{ 'transport.trace_executions'|trans }}</a></div>{% endif %}{% else %}-{% endif %}{% endset %}{{ ui.row('field.trace_id'|trans, trace) }}
+                {{ ui.row('field.attempt'|trans, (message.attempt ?? '-') ~ (message.redeliveryCount is not null ? ' - ' ~ 'field.redelivery_count'|trans ~ ' ' ~ message.redeliveryCount : '')) }}
+                {{ ui.row('transport.queued_at'|trans, message.queuedAtMs|mi_ms_time ~ (message.delayMs ? ' - ' ~ 'transport.delay'|trans ~ ' ' ~ message.delayMs|mi_duration : '')) }}
+                {% if message.originalTransport %}{{ ui.row('transport.original'|trans, message.originalTransport) }}{% endif %}
+                {% if message.errorClass %}{% set error %}{{ message.errorClass }}{{ ui.sub([message.errorMessage, message.failedAtMs ? message.failedAtMs|mi_ms_time : null]) }}{% endset %}{{ ui.row('field.error'|trans, error) }}{% endif %}
+                {% if message.manualRetry %}{{ ui.row('transport.manual_retry'|trans, 'transport.manual_retry_yes'|trans) }}{% endif %}
+                {{ ui.row('transport.stamps'|trans, message.stamps|map(s => s|mi_short_class)|join(', ') ?: '-') }}
+                </tbody>
+            </table>
+        {% endblock %}
+    {% endembed %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'field.payload'|trans} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            {% if not payload_allowed %}
+                {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'payload.live_not_allowed'|trans}) }}
+            {% elseif payload is null %}
+                {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'payload.unavailable'|trans}) }}
+            {% else %}
+                <pre class="mb-0"><code>{{ payload|mi_json }}</code></pre>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

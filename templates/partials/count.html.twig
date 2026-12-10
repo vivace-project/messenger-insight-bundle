@@ -1,0 +1,8 @@
+{#- A native transport count: a number only in the state ok; unknown, unsupported, unreachable and not applicable are no 0. -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% if count.state.value == 'ok' and count.count is not null %}
+    <span title="{{ count.checkedAtMs ? 'freshness.fresh'|trans({'%time%': count.checkedAtMs|mi_ms_time}) : '' }}">{{ count.count|number_format(0, '.', "'") }}</span>
+{% else %}
+    {{ ui.state('muted', 'fa-circle-question', mi_label('count_state.', count.state.value), count.reason ? mi_label('reason.', count.reason) : null) }}
+{% endif %}

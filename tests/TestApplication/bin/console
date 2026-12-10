@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Vivace\MessengerInsightBundle\Tests\TestApplication\Kernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+require dirname(__DIR__, 3).'/vendor/autoload.php';
+
+$application = new Application(new Kernel('test', false, Kernel::optionsFromEnvironment()));
+
+// Executors of the native process concurrency require this file and expect the application (ContainerProviderInterface).
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== realpath(__FILE__)) {
+    return $application;
+}
+exit($application->run());

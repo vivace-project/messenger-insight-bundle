@@ -1,0 +1,30 @@
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ 'title.dashboard'|trans }}{% endblock %}
+
+{% block live_toolbar %}{% endblock %}{# the live controls sit in the header of the key figures #}
+
+{% block page_content %}
+    {% set fragment = '@VivaceMessengerInsight/fragment/' %}
+    <div data-vivace-messenger-insight-refresh-target="fragment" data-url="{{ path('vivace_messenger_insight_fragment', {section: 'kpis'}) }}" data-interval="15" data-mi-failed-title="{{ 'freshness.failed'|trans }}">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="text-body-secondary me-auto">{{ 'kpi.title'|trans }}</span>
+            {{ include('@VivaceMessengerInsight/partials/freshness.html.twig', {state: kpis.state, time: kpis.computedAt, reason: kpis.reason}) }}
+            {{ include('@VivaceMessengerInsight/partials/live_controls.html.twig') }}
+        </div>
+        <div data-mi-content>{{ include(fragment ~ 'kpis.html.twig') }}</div>
+    </div>
+    {{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'throughput', title: 'dashboard.throughput'|trans, interval: 60, snapshot: throughput, body: include(fragment ~ 'throughput.html.twig')}) }}
+    <div class="row g-3 mb-3">
+        {% if has_workers %}
+            <div class="col-12 col-xl-6">{{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'workers', title: 'menu.workers'|trans, interval: 5, flush: true, fill: true, link: {url: path('vivace_messenger_insight_workers'), title: 'menu.workers'|trans}, body: include(fragment ~ 'workers.html.twig')}) }}</div>
+        {% endif %}
+        {% if has_transports %}
+            <div class="col-12 col-xl-6">{{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'transports', title: 'menu.transports'|trans, interval: 5, flush: true, fill: true, link: {url: path('vivace_messenger_insight_transports'), title: 'menu.transports'|trans}, body: include(fragment ~ 'transports.html.twig')}) }}</div>
+        {% endif %}
+    </div>
+    {#- the two execution tables need the full width (time, outcome, message with error, attempt, run time) -#}
+    {{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'failures', title: 'dashboard.failures'|trans, interval: 5, flush: true, snapshot: failures, link: can_list ? {url: path('vivace_messenger_insight_execution_list', {period: '7d', outcome: ['failed', 'retrying']}), title: 'dashboard.all_failures'|trans} : null, body: include(fragment ~ 'failures.html.twig')}) }}
+    {{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'latest', title: 'dashboard.latest'|trans, interval: 5, flush: true, snapshot: latest, link: can_list ? {url: path('vivace_messenger_insight_execution_list'), title: 'dashboard.all_executions'|trans} : null, body: include(fragment ~ 'latest.html.twig')}) }}
+{% endblock %}

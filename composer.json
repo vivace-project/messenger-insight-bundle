@@ -1,0 +1,119 @@
+{
+    "name": "vivace-project/messenger-insight-bundle",
+    "description": "Observability, journal and safe administration for Symfony Messenger",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "journal",
+        "messenger",
+        "monitoring",
+        "observability",
+        "symfony",
+        "vivace"
+    ],
+    "authors": [
+        {
+            "name": "Vivace contributors",
+            "homepage": "https://github.com/vivace-project/messenger-insight-bundle/graphs/contributors"
+        }
+    ],
+    "homepage": "https://vivace-project.org/",
+    "support": {
+        "issues": "https://github.com/vivace-project/messenger-insight-bundle/issues",
+        "source": "https://github.com/vivace-project/messenger-insight-bundle",
+        "security": "https://github.com/vivace-project/messenger-insight-bundle/security/policy"
+    },
+    "require": {
+        "php": "^8.4.1",
+        "composer-runtime-api": "^2.0",
+        "doctrine/dbal": "^4.3",
+        "doctrine/doctrine-bundle": "^3.1",
+        "doctrine/orm": "^3.8",
+        "doctrine/persistence": "^4.0",
+        "psr/cache": "^3.0",
+        "psr/container": "^1.1 || ^2.0",
+        "psr/log": "^3.0",
+        "symfony/cache": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/doctrine-bridge": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2",
+        "symfony/http-kernel": "^8.2.1",
+        "symfony/lock": "^8.2",
+        "symfony/messenger": "^8.2.1",
+        "symfony/options-resolver": "^8.2",
+        "symfony/property-access": "^8.2",
+        "symfony/routing": "^8.2",
+        "symfony/security-core": "^8.2",
+        "symfony/service-contracts": "^3.5",
+        "symfony/translation-contracts": "^3.6",
+        "symfony/uid": "^8.2",
+        "twig/twig": "^3.31"
+    },
+    "require-dev": {
+        "amphp/parallel": "^2.4",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "dragonmantank/cron-expression": "^3.4",
+        "openspout/openspout": "^5.0",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpstan/phpstan-symfony": "^2.1",
+        "phpunit/phpunit": "^13.4",
+        "symfony/amqp-messenger": "^8.2",
+        "symfony/browser-kit": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/doctrine-messenger": "^8.2",
+        "symfony/dom-crawler": "^8.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/mailer": "^8.2",
+        "symfony/monolog-bundle": "^4.1",
+        "symfony/process": "^8.2",
+        "symfony/rate-limiter": "^8.2",
+        "symfony/redis-messenger": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/serializer": "^8.2",
+        "symfony/web-profiler-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
+        "vivace-project/admin-bundle": "^1.0",
+        "vivace-project/admin-orm-bundle": "^1.0",
+        "vivace-project/adminlte-theme-bundle": "^1.0",
+        "vivace-project/block-bundle": "^1.0",
+        "vivace-project/exporter": "^1.0"
+    },
+    "conflict": {
+        "openspout/openspout": "<5.0 || >=6.0"
+    },
+    "suggest": {
+        "dragonmantank/cron-expression": "Required by native cron triggers of the scheduler",
+        "openspout/openspout": "XLSX export of the execution list in the backend (memory-bounded); without it CSV and JSON only",
+        "symfony/mailer": "Mail labels and tags for SendEmailMessage",
+        "symfony/scheduler": "Scheduler integration (inspection, run history, pause, manual trigger, commands)",
+        "vivace-project/admin-bundle": "The backend in the Vivace admin: journal, transports, workers, schedules, statistics and audit",
+        "vivace-project/admin-orm-bundle": "Required by the backend: the admins of the journal and of the audit",
+        "vivace-project/adminlte-theme-bundle": "Required by the backend: the layout of its pages",
+        "vivace-project/block-bundle": "Required by the backend: the dashboard blocks",
+        "vivace-project/exporter": "Required by the backend: the CSV, JSON and XLSX exports"
+    },
+    "autoload": {
+        "psr-4": {
+            "Vivace\\MessengerInsightBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Vivace\\MessengerInsightBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.9.x-dev"
+        }
+    }
+}

@@ -1,0 +1,105 @@
+{#-
+    One transport: overview as a key-value table, the loaded messages (limited) with the actions retry and
+    remove only with role and capability. The selection is explicit and not refreshed automatically.
+-#}
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ info.name }}{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ path('vivace_messenger_insight_transports') }}">{{ 'menu.transports'|trans }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><span>{{ info.name }}</span></li>
+{% endblock %}
+
+{% block page_content %}
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-xl-4">
+            {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'transport.overview'|trans, flush: true, fill: true} %}
+                {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                {% block body %}
+                    {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                    <table class="table mb-0">
+                        <tbody>
+                        {{ ui.row('transport.messages_count'|trans, include('@VivaceMessengerInsight/partials/count.html.twig', {count: count})) }}
+                        {{ ui.row('transport.semantics'|trans, count.semantics ? mi_label('count_semantics.', count.semantics) : '-') }}
+                        {% set checked %}<span class="text-nowrap">{{ count.checkedAtMs|mi_ms_time }}</span>{% endset %}{{ ui.row('transport.checked_at'|trans, checked) }}
+                        {{ ui.row('transport.category'|trans, info.isFailureTransport ? 'transport.failure'|trans : ('transport.category_' ~ info.category)|trans) }}
+                        {% if not info.isFailureTransport %}{{ ui.row('transport.consumers'|trans, consumers is null ? 'count_state.unknown'|trans : (consumers is empty ? 'transport.consumers_none'|trans : consumers|join(', '))) }}{% endif %}
+                        {% if info.failureTransport and info.failureTransport != info.name %}{% set link %}<a href="{{ path('vivace_messenger_insight_transport', {name: info.failureTransport}) }}">{{ info.failureTransport }}</a>{% endset %}{{ ui.row('transport.failure_transport'|trans, link) }}{% endif %}
+                        {% if info.outboxFor is not empty %}{{ ui.row('transport.outbox'|trans, 'transport.outbox_for'|trans({'%names%': info.outboxFor|join(', ')})) }}{% endif %}
+                        {% if info.aliases is not empty %}{{ ui.row('transport.alias_names'|trans, info.aliases|join(', ')) }}{% endif %}
+                        {% if info.class %}{% set impl %}<span title="{{ info.class }}">{{ info.class|mi_short_class }}</span>{% endset %}{{ ui.row('transport.class'|trans, impl) }}{% endif %}
+                        {#- one row for the available functions, one row with the reason for each function that is not available -#}
+                        {% set caps = {list: info.list, find: info.find, payload: info.payload, retry: retry.capability ?? info.retry, remove: remove.capability ?? info.remove} %}
+                        {% set supported = caps|filter(c => c.isSupported())|keys|map(n => ('capability.' ~ n)|trans) %}
+                        {{ ui.row('capability.available'|trans, supported is empty ? '-' : supported|join(', ')) }}
+                        {% for name, cap in caps|filter(c => not c.isSupported()) %}
+                            {% set value %}{{ ui.state('muted', 'fa-minus', mi_label('capability.state.', cap.state)) }}{{ ui.sub([cap.reason ? mi_label('reason.', cap.reason) : null]) }}{% endset %}
+                            {{ ui.row(('capability.' ~ name)|trans, value) }}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endblock %}
+            {% endembed %}
+        </div>
+        <div class="col-12 col-xl-8">
+            {% set selectable = listing is not null and listing.state == 'ok' and listing.messages is not empty and (retry.offered or remove.offered) %}
+            {% if selectable %}<form method="post" action="{{ path('vivace_messenger_insight_message_action', {name: info.name}) }}" class="h-100"><input type="hidden" name="_token" value="{{ csrf_token('vivace_messenger_insight_message_action') }}">{% endif %}
+            {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'transport.messages'|trans, flush: true, fill: true} %}
+                {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+                {% block body %}
+                    {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                    {% if listing is null %}
+                        {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'transport.list_unsupported'|trans, flush: true}) }}
+                    {% elseif listing.state != 'ok' %}
+                        <div class="callout callout-warning m-3 mb-3">{{ ('transport.listing.' ~ listing.state)|trans }}</div>
+                    {% elseif listing.messages is empty %}
+                        {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'transport.no_messages'|trans, flush: true}) }}
+                    {% else %}
+                        {% if listing.limitReached %}<div class="callout callout-info m-3 mb-3">{{ 'transport.limit_reached'|trans({'%count%': listing.limit}) }}</div>{% endif %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    {% if selectable %}<th scope="col"><span class="visually-hidden">{{ 'transport.select'|trans }}</span></th>{% endif %}
+                                    <th scope="col">{{ 'field.message'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'field.attempt'|trans }}</th>
+                                    <th scope="col">{{ 'transport.queued_at'|trans }}</th>
+                                    <th scope="col">{{ 'field.error'|trans }}</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for message in listing.messages %}
+                                    {% set name = message.decodable ? (message.label ?? (message.messageClass|mi_short_class)) : 'transport.undecodable'|trans %}
+                                    <tr>
+                                        {% if selectable %}<td><input class="form-check-input" type="checkbox" name="ids[]" value="{{ message.id }}" aria-label="{{ 'transport.select'|trans }} {{ message.id }}"></td>{% endif %}
+                                        <td>
+                                            {% if info.find.isSupported() %}<a href="{{ path('vivace_messenger_insight_message', {name: info.name, id: message.id}) }}" title="{{ message.messageClass }}">{{ name }}</a>{% else %}<span title="{{ message.messageClass }}">{{ name }}</span>{% endif %}
+                                            {{ ui.sub(['field.id'|trans ~ ' ' ~ message.id]) }}
+                                        </td>
+                                        <td class="text-end">{{ message.attempt ?? '-' }}</td>
+                                        <td class="text-nowrap">{{ message.queuedAtMs|mi_ms_time }}</td>
+                                        <td>{{ message.errorClass ? message.errorClass|mi_short_class : '-' }}{{ ui.sub([message.failedAtMs ? message.failedAtMs|mi_ms_time : null]) }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                {% endblock %}
+                {% block footer %}
+                    {% if selectable %}
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            {% if retry.offered %}<button type="submit" name="operation" value="retry" class="btn btn-sm btn-primary"><i class="fas fa-rotate-right" aria-hidden="true"></i> {{ 'operation.retry'|trans }}</button>{% endif %}
+                            {% if remove.offered %}<button type="submit" name="operation" value="remove" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash" aria-hidden="true"></i> {{ 'operation.remove'|trans }}</button>{% endif %}
+                            <span class="small text-body-secondary">{{ 'transport.selection_help'|trans }}</span>
+                        </div>
+                    {% endif %}
+                {% endblock %}
+            {% endembed %}
+            {% if selectable %}</form>{% endif %}
+        </div>
+    </div>
+{% endblock %}

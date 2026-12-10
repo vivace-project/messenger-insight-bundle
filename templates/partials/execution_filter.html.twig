@@ -1,0 +1,61 @@
+{#-
+    Filter of executions in the URL, copyable: the frequent fields visible, the others behind "more filters"
+    (open when one of them is set). Label, tag path, worker prefix, worker id and error text are potentially expensive:
+    they need a period with a start. Variables: query (array), action (url), default_period, with_outcome, extra, options.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% set q = query %}
+{% set periods = ['1h', '24h', 'today', 'yesterday', '7d', 'last-week', '30d', 'last-month', '90d', 'all'] %}
+{% set main = [['class', 'field.message_class', 'class[]'], ['transport', 'field.transport', 'transport[]'], ['label', 'filter.label', 'label'], ['error', 'filter.error', 'error']] %}
+{% set more = [['tag', 'field.tag', 'tag'], ['error_class', 'field.error_class', 'error_class'], ['trace', 'field.trace_id', 'trace'], ['correlation', 'field.correlation_id', 'correlation'], ['message', 'field.message_id', 'message'], ['worker', 'filter.worker', 'worker'], ['worker_id', 'field.worker_id', 'worker_id'], ['min_run', 'filter.min_run', 'min_run'], ['min_attempt', 'filter.min_attempt', 'min_attempt'], ['bus', 'field.bus', 'bus'], ['mode', 'field.mode', 'mode'], ['version', 'field.version', 'version'], ['schedule', 'field.schedule', 'schedule'], ['task', 'field.task', 'task'], ['run', 'field.run_id', 'run'], ['skip_reason', 'field.skip_reason', 'skip_reason']] %}
+{% macro field(field, q, options) %}
+    {%- set value = q[field[0]] ?? '' -%}
+    {%- set value = value is iterable ? (value|first ?: '') : value -%}
+    {%- set suggestions = options[field[0]] ?? [] -%}
+    <div class="col-12 col-sm-6 col-lg-3">
+        <label class="form-label" for="mi-f-{{ field[0] }}">{{ field[1]|trans({}, 'VivaceMessengerInsightBundle') }}{% if field[0] in ['tag', 'label', 'error', 'worker', 'worker_id'] %} <i class="fas fa-hourglass-half text-body-secondary" title="{{ 'filter.expensive'|trans({}, 'VivaceMessengerInsightBundle') }}" aria-hidden="true"></i>{% endif %}</label>
+        <input class="form-control form-control-sm" type="text" id="mi-f-{{ field[0] }}" name="{{ field[2] }}" value="{{ value }}" maxlength="255"{% if suggestions is not empty %} list="mi-o-{{ field[0] }}"{% endif %}{% if field[0] == 'transport' %} placeholder="{{ 'filter.transport_placeholder'|trans({}, 'VivaceMessengerInsightBundle') }}"{% endif %}>
+        {% if suggestions is not empty %}<datalist id="mi-o-{{ field[0] }}">{% for option in suggestions %}<option value="{{ option }}"></option>{% endfor %}</datalist>{% endif %}
+    </div>
+{%- endmacro %}
+{% import _self as inputs %}
+<form method="get" action="{{ action }}" class="card card-outline card-secondary mb-3">
+    <div class="card-header"><h3 class="card-title"><i class="fas fa-filter" aria-hidden="true"></i> {{ 'filter.title'|trans }}</h3></div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label class="form-label" for="mi-period">{{ 'filter.period'|trans }}</label>
+                <select class="form-select form-select-sm" id="mi-period" name="period" data-vivace-select2="false">
+                    {% for p in periods %}<option value="{{ p }}"{% if (q.period ?? default_period) == p %} selected{% endif %}>{{ ('period.' ~ p)|trans }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-3"><label class="form-label" for="mi-from">{{ 'filter.from'|trans }}</label><input class="form-control form-control-sm" type="datetime-local" step="1" id="mi-from" name="from" value="{{ (q.from ?? '')|mi_input_time }}"></div>
+            <div class="col-6 col-lg-3"><label class="form-label" for="mi-until">{{ 'filter.until'|trans }}</label><input class="form-control form-control-sm" type="datetime-local" step="1" id="mi-until" name="until" value="{{ (q.until ?? '')|mi_input_time }}"></div>
+            {% if with_outcome ?? true %}
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <span class="form-label d-block">{{ 'field.outcome'|trans }}</span>
+                    {% for outcome in ['handled', 'retrying', 'failed', 'skipped'] %}
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="mi-outcome-{{ outcome }}" name="outcome[]" value="{{ outcome }}"{% if outcome in (q.outcome ?? []) %} checked{% endif %}>
+                            <label class="form-check-label" for="mi-outcome-{{ outcome }}">{{ ('outcome.' ~ outcome)|trans }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% for field in main %}{{ inputs.field(field, q, options|default({})) }}{% endfor %}
+        </div>
+        {% set open = more|filter(f => (q[f[0]] ?? '') is not empty)|length > 0 %}
+        <details class="mt-3"{% if open %} open{% endif %}>
+            <summary>{{ 'filter.more'|trans }}</summary>
+            <div class="row g-3 mt-0">
+                {% for field in more %}{{ inputs.field(field, q, options|default({})) }}{% endfor %}
+            </div>
+        </details>
+    </div>
+    <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+        {% for name, value in extra|default({}) %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        <button type="submit" class="btn btn-sm btn-primary">{{ 'filter.apply'|trans }}</button>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ action }}">{{ 'filter.reset'|trans }}</a>
+        <span class="small text-body-secondary ms-auto"><i class="fas fa-hourglass-half" aria-hidden="true"></i> {{ 'filter.expensive_help'|trans }}</span>
+    </div>
+</form>

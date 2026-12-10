@@ -1,0 +1,16 @@
+{
+    "version": "0.9",
+    "description": "Stamp representation of Vivace Messenger Insight 0.9.0 (PHP serializer body, Symfony serializer stamp headers); later versions must keep decoding it (additive changes, new fields with defaults).",
+    "representation": {
+        "php_serializer_body": "O:36:\\\"Symfony\\\\Component\\\\Messenger\\\\Envelope\\\":2:{s:44:\\\"\\0Symfony\\\\Component\\\\Messenger\\\\Envelope\\0stamps\\\";a:7:{s:46:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\TraceStamp\\\";a:1:{i:0;O:46:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\TraceStamp\\\":3:{s:1:\\\"v\\\";i:1;s:8:\\\"trace_id\\\";s:36:\\\"0190a5d0-ac96-774b-bcce-b302099a8057\\\";s:16:\\\"dispatched_at_ms\\\";i:1764000000123;}}s:48:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\AttemptStamp\\\";a:1:{i:0;O:48:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\AttemptStamp\\\":2:{s:1:\\\"v\\\";i:1;s:7:\\\"attempt\\\";i:2;}}s:48:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\EnqueueStamp\\\";a:1:{i:0;O:48:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\EnqueueStamp\\\":2:{s:1:\\\"v\\\";i:1;s:12:\\\"queued_at_ms\\\";i:1764000000456;}}s:46:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\LabelStamp\\\";a:1:{i:0;O:46:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\LabelStamp\\\":2:{s:1:\\\"v\\\";i:1;s:5:\\\"label\\\";s:11:\\\"Rechnung 42\\\";}}s:45:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\TagsStamp\\\";a:1:{i:0;O:45:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\TagsStamp\\\":2:{s:1:\\\"v\\\";i:1;s:4:\\\"tags\\\";a:2:{i:0;s:7:\\\"billing\\\";i:1;s:15:\\\"billing:invoice\\\";}}}s:48:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\TrackedStamp\\\";a:1:{i:0;O:48:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\TrackedStamp\\\":2:{s:1:\\\"v\\\";i:1;s:4:\\\"sync\\\";b:1;}}s:55:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\CapturePayloadStamp\\\";a:1:{i:0;O:55:\\\"Vivace\\\\MessengerInsightBundle\\\\Stamp\\\\CapturePayloadStamp\\\":2:{s:1:\\\"v\\\";i:1;s:7:\\\"enabled\\\";b:0;}}}s:45:\\\"\\0Symfony\\\\Component\\\\Messenger\\\\Envelope\\0message\\\";O:73:\\\"Vivace\\\\MessengerInsightBundle\\\\Tests\\\\TestApplication\\\\Message\\\\PolicyMessage\\\":5:{s:2:\\\"id\\\";s:8:\\\"pinned-1\\\";s:9:\\\"failTimes\\\";i:0;s:13:\\\"dispatchChild\\\";b:0;s:7:\\\"sleepMs\\\";i:0;s:16:\\\"writeBusinessRow\\\";b:0;}}",
+        "symfony_serializer_headers": {
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\TraceStamp": "[{\"valid\":true,\"traceId\":\"0190a5d0-ac96-774b-bcce-b302099a8057\",\"dispatchedAtMs\":1764000000123}]",
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\AttemptStamp": "[{\"valid\":true,\"attempt\":2}]",
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\EnqueueStamp": "[{\"valid\":true,\"queuedAtMs\":1764000000456}]",
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\LabelStamp": "[{\"label\":\"Rechnung 42\"}]",
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\TagsStamp": "[{\"tags\":[\"billing\",\"billing:invoice\"]}]",
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\TrackedStamp": "[{\"sync\":true}]",
+            "X-Message-Stamp-Vivace\\MessengerInsightBundle\\Stamp\\CapturePayloadStamp": "[{\"enabled\":false}]"
+        }
+    }
+}

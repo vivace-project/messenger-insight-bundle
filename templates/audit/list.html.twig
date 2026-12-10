@@ -1,0 +1,103 @@
+{#- Read-only audit list: default window 30 days, exact filters, keyset; like the lists of the admin. -#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+
+{% block title %}{{ 'menu.audit'|trans }}{% endblock %}
+
+{% block content %}
+    {{ include('@VivaceMessengerInsight/partials/filter_error.html.twig') }}
+    <form method="get" action="{{ admin.generateUrl('list') }}" class="card card-outline card-secondary mb-3">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-filter" aria-hidden="true"></i> {{ 'filter.title'|trans }}</h3></div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-6 col-lg-3"><label class="form-label" for="mi-a-from">{{ 'filter.from'|trans }}</label><input class="form-control form-control-sm" type="datetime-local" step="1" id="mi-a-from" name="from" value="{{ query.from ?? '' }}"></div>
+                <div class="col-6 col-lg-3"><label class="form-label" for="mi-a-until">{{ 'filter.until'|trans }}</label><input class="form-control form-control-sm" type="datetime-local" step="1" id="mi-a-until" name="until" value="{{ query.until ?? '' }}"></div>
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="mi-a-source">{{ 'audit.source'|trans }}</label>
+                    <select class="form-select form-select-sm" id="mi-a-source" name="source" data-vivace-select2="false">
+                        <option value="">-</option>
+                        {% for source in sources %}<option value="{{ source }}"{% if (query.source ?? '') == source %} selected{% endif %}>{{ mi_label('audit.source_', source) }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <label class="form-label" for="mi-a-status">{{ 'field.status'|trans }}</label>
+                    <select class="form-select form-select-sm" id="mi-a-status" name="status" data-vivace-select2="false">
+                        <option value="">-</option>
+                        {% for status in statuses %}<option value="{{ status }}"{% if (query.status ?? '') == status %} selected{% endif %}>{{ mi_label('status.', status) }}</option>{% endfor %}
+                    </select>
+                </div>
+                {% for field in ['action', 'actor', 'target_type', 'target', 'trace'] %}
+                    {% set value = query[field] ?? '' %}
+                    <div class="col-12 col-sm-6 col-lg-3"><label class="form-label" for="mi-a-{{ field }}">{{ ('audit.' ~ field)|trans }}</label><input class="form-control form-control-sm" type="text" id="mi-a-{{ field }}" name="{{ field }}" value="{{ value is iterable ? (value|first ?: '') : value }}" maxlength="255"></div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+            <input type="hidden" name="limit" value="{{ limit }}">
+            <button type="submit" class="btn btn-sm btn-primary">{{ 'filter.apply'|trans }}</button>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ admin.generateUrl('list') }}">{{ 'filter.reset'|trans }}</a>
+            <span class="small text-body-secondary ms-auto">{{ 'audit.default_window'|trans }}</span>
+        </div>
+    </form>
+    {% if page %}
+        {% set base = query|merge({limit: limit}) %}
+        {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'menu.audit'|trans, flush: true} %}
+            {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+            {% block tools %}
+                {% if can_export and page.items is not empty %}
+                    {% import '@VivaceMessengerInsight/components/export.html.twig' as xp %}
+                    {{ xp.menu(export.limits, 'mi-export') }}
+                {% endif %}
+            {% endblock %}
+            {% block body %}
+                {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+                {% if page.rejected %}<div class="callout callout-warning m-3 mb-3" role="alert">{{ 'list.cursor_rejected'|trans }}</div>{% endif %}
+                {% if page.items is empty %}
+                    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'list.empty'|trans, flush: true}) }}
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th scope="col">{{ 'audit.created_at'|trans }}</th>
+                                <th scope="col">{{ 'audit.action'|trans }}</th>
+                                <th scope="col">{{ 'audit.target'|trans }}</th>
+                                <th scope="col">{{ 'audit.actor'|trans }}</th>
+                                <th scope="col">{{ 'field.status'|trans }}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for entry in page.items %}
+                                <tr>
+                                    <td class="text-nowrap">{% if can_view and entry.action_id %}<a href="{{ admin.generateUrl('detail', {entry: entry.action_id}) }}">{{ entry.created_at|mi_time(false) }}</a>{% else %}{{ entry.created_at|mi_time(false) }}{% endif %}</td>
+                                    <td>{{ mi_label('audit.action_', entry.action) }}</td>
+                                    <td>{{ entry.target_identifier ?? '-' }}{{ ui.sub([mi_label('audit.target_type_', entry.target_type)]) }}</td>
+                                    <td>{{ entry.actor_identifier }}{{ ui.sub([mi_label('audit.source_', entry.source)]) }}</td>
+                                    <td>{{ include('@VivaceMessengerInsight/audit/_status.html.twig', {status: entry.status, compact: true}) }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% endblock %}
+            {% block footer %}
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="small text-body-secondary">{{ 'audit.no_archive'|trans }}</span>
+                    <nav class="ms-auto" aria-label="{{ 'list.pagination'|trans }}">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item{{ page.previous ? '' : ' disabled' }}"><a class="page-link" href="{{ page.previous ? admin.generateUrl('list', base|merge({cursor: page.previous})) : '#' }}">{{ 'list.newer'|trans }}</a></li>
+                            <li class="page-item"><a class="page-link" href="{{ admin.generateUrl('list', base) }}">{{ 'list.first'|trans }}</a></li>
+                            <li class="page-item{{ page.next ? '' : ' disabled' }}"><a class="page-link" href="{{ page.next ? admin.generateUrl('list', base|merge({cursor: page.next})) : '#' }}">{{ 'list.older'|trans }}</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            {% endblock %}
+        {% endembed %}
+        {% if can_export and page.items is not empty %}
+            {% import '@VivaceMessengerInsight/components/export.html.twig' as xp %}
+            {{ xp.form('mi-export', admin.generateUrl('export'), query, export.token) }}
+        {% endif %}
+    {% endif %}
+{% endblock %}

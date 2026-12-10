@@ -1,0 +1,82 @@
+{#-
+    Transports: one table per group (regular; synchronous and scheduler transports without a queue to
+    count; failure) with the same columns, the header band names the group, the sum in the footer (not for the group
+    without counts). Sums only over one native count semantics; unknown, unsupported and unreachable counts
+    are named, never 0. full (transport page): implementation, count semantics and notes as second lines; compact
+    (dashboard, block): the same facts as tooltips.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+{% set full = full|default(false) %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {state: 'fresh', snapshot: null}) }}
+{% if not transports.enabled %}
+    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'transport.disabled'|trans, flush: true}) }}
+{% elseif transports.transports is empty %}
+    {{ include('@VivaceMessengerInsight/components/empty.html.twig', {text: 'transport.none'|trans, flush: true}) }}
+{% else %}
+    {% for group in ['regular', 'other', 'failure'] %}
+        {% set rows = transports.transports|filter(r => (r.info.isFailureTransport ? 'failure' : (r.info.category in ['sync', 'scheduler'] ? 'other' : 'regular')) == group) %}
+        {% if rows is not empty %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="w-50">{{ ('transport.group_' ~ group)|trans }}</th>
+                        <th scope="col" class="w-25 text-end">{{ 'transport.messages_count'|trans }}</th>
+                        <th scope="col" class="w-25 text-end">{% if group != 'failure' %}{{ 'transport.consumers'|trans }}{% endif %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for row in rows %}
+                        {% set notes = [
+                            row.info.available ? null : 'transport.unavailable'|trans,
+                            row.info.outboxFor is not empty ? 'transport.outbox_for'|trans({'%names%': row.info.outboxFor|join(', ')}) : null,
+                            row.info.aliases is not empty ? 'transport.aliases'|trans({'%count%': row.info.aliases|length}) : null,
+                            group == 'other' ? ('transport.category_' ~ row.info.category)|trans : null,
+                            row.info.class ? row.info.class|mi_short_class : null,
+                        ]|filter(v => v is not null) %}
+                        {% set semantics = row.count.semantics ? mi_label('count_semantics.', row.count.semantics) : null %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('vivace_messenger_insight_transport', {name: row.info.name}) }}"{% if not full and notes is not empty %} title="{{ notes|join(' - ') }}"{% endif %}>{{ row.info.name }}</a>
+                                {% if full %}{{ ui.sub(notes) }}{% elseif not row.info.available %}{{ ui.sub(['transport.unavailable'|trans]) }}{% endif %}
+                            </td>
+                            <td class="text-end"{% if not full and semantics %} title="{{ semantics }}"{% endif %}>
+                                {{ include('@VivaceMessengerInsight/partials/count.html.twig', {count: row.count}) }}
+                                {% if full %}{{ ui.sub([semantics]) }}{% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if group == 'other' and row.info.category == 'sync' %}-
+                                {% elseif group != 'failure' %}
+                                    {% if row.consumers is null %}<span class="text-body-secondary" title="{{ 'transport.consumers_unknown'|trans }}">?</span>
+                                    {% else %}
+                                        {% set warning = row.consumers == 0 and row.count.count is not null and row.count.count > 0 %}
+                                        {% set warning_text = (transports.registry_complete ? 'transport.no_consumer' : 'transport.no_consumer_incomplete')|trans %}
+                                        {% if warning and not full %}{{ ui.state('warning', 'fa-triangle-exclamation', row.consumers, warning_text) }}{% else %}{{ row.consumers }}{% endif %}
+                                        {% if warning and full %}<div>{{ ui.state('warning', 'fa-triangle-exclamation', warning_text) }}</div>{% endif %}
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                    {% set sums = transports[group] ?? null %}
+                    {% if sums is not null %}
+                    <tfoot>
+                    <tr class="fw-semibold">
+                        <td>{{ 'transport.sum'|trans }}</td>
+                        <td class="text-end">
+                            {% if sums|length == 1 %}{{ sums[0].sum|number_format(0, '.', "'") }}
+                            {% elseif sums|length > 1 %}<span title="{{ 'kpi.mixed_semantics'|trans }}">-</span>{% if full %}{{ ui.sub(['kpi.mixed_semantics'|trans]) }}{% endif %}
+                            {% else %}-{% endif %}
+                        </td>
+                        <td></td>
+                    </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+        {% endif %}
+    {% endfor %}
+    {% if transports.without_count is not empty %}<div class="callout callout-info m-3 mb-3">{{ 'transport.without_count'|trans({'%names%': transports.without_count|join(', ')}) }}</div>{% endif %}
+{% endif %}

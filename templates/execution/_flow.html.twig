@@ -1,0 +1,37 @@
+{#- Flow of one correlation: observed messages as a tree, missing parents marked, limits named. -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% import _self as flow_ui %}
+{% if not flow.isComplete() %}
+    <div class="callout callout-info m-3 mb-3">
+        {{ ['flow.incomplete'|trans,
+            flow.relatedLimitReached ? 'flow.related_limit'|trans : null,
+            flow.nodeLimitReached ? 'flow.node_limit'|trans : null,
+            flow.depthLimitReached ? 'flow.depth_limit'|trans : null,
+            flow.cycles > 0 ? 'flow.cycles'|trans({'%count%': flow.cycles}) : null,
+            flow.incompleteReason ? mi_label('flow.reason.', flow.incompleteReason) : null]|filter(v => v is not null)|join(' ') }}
+    </div>
+{% endif %}
+{% macro node(node, admin) %}
+    {% import _self as flow_ui %}
+    {% import '@VivaceMessengerInsight/components/macros.html.twig' as ui %}
+    <li class="py-1">
+        {% if node.placeholder %}
+            {{ ui.state('muted', 'fa-circle-question', 'flow.missing'|trans({}, 'VivaceMessengerInsightBundle')) }} <code>{{ node.messageId }}</code>
+        {% else %}
+            {{ include('@VivaceMessengerInsight/partials/outcome.html.twig', {outcome: node.outcome}) }}
+            {% if node.lastExecutionId and not node.current %}<a href="{{ admin.generateUrl('detail', {execution: node.lastExecutionId}) }}">{{ node.label ?? (node.messageClass|mi_short_class) }}</a>{% else %}<span class="fw-semibold">{{ node.label ?? (node.messageClass|mi_short_class) }}</span>{% endif %}
+            {{ ui.sub([
+                node.current ? 'detail.current'|trans({}, 'VivaceMessengerInsightBundle') : null,
+                node.transports|join(', '),
+                node.executions > 1 ? 'flow.executions'|trans({'%count%': node.executions}, 'VivaceMessengerInsightBundle') : null,
+                node.cycle ? 'flow.cycle'|trans({}, 'VivaceMessengerInsightBundle') : null,
+                node.ambiguousParent ? 'flow.ambiguous'|trans({}, 'VivaceMessengerInsightBundle') : null,
+            ]) }}
+        {% endif %}
+        {% if node.children is not empty %}
+            <ul class="list-unstyled ms-3 ps-3 border-start mb-0">{% for child in node.children %}{{ flow_ui.node(child, admin) }}{% endfor %}</ul>
+        {% endif %}
+        {% if node.childrenTruncated %}{{ ui.sub(['flow.children_truncated'|trans({}, 'VivaceMessengerInsightBundle')]) }}{% endif %}
+    </li>
+{% endmacro %}
+<ul class="list-unstyled mb-0 p-3">{% for root in flow.roots %}{{ flow_ui.node(root, admin) }}{% else %}<li class="text-body-secondary">{{ 'detail.no_related'|trans }}</li>{% endfor %}</ul>

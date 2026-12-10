@@ -1,0 +1,9 @@
+{% extends '@VivaceMessengerInsight/layout.html.twig' %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+
+{% block title %}{{ 'menu.transports'|trans }}{% endblock %}
+
+{% block page_content %}
+    {{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: 'transports', title: 'menu.transports'|trans, interval: 5, flush: true, query: {view: 'full'}, body: include('@VivaceMessengerInsight/fragment/transports.html.twig', {full: true})}) }}
+    <p class="small text-body-secondary">{{ 'transport.count_help'|trans }}</p>
+{% endblock %}

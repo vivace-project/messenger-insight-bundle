@@ -1,0 +1,63 @@
+{#-
+    Throughput as a server-rendered SVG: stacked outcomes per bucket including skipped (bar height: all outcomes),
+    empty buckets stay empty; colors from the theme's Bootstrap variables (text-* classes with currentColor, light and
+    dark mode); every bucket has a tooltip and, with the list right, a link to the executions of its window. Below a day
+    the tooltip names the UTC offset: the repeated local hour at the end of daylight saving time stays distinguishable. The SVG
+    holds only shapes (it is stretched to the width); the axis labels are text below it, readable at every width.
+    Variables: series (Series), filter_query (array), can_list (bool).
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% set buckets = series.buckets %}
+{% set count = buckets|length %}
+{% set maximum = max(series.maximum(), 1) %}
+{% set width = 1000 %}
+{% set height = 200 %}
+{% set step = width / max(count, 1) %}
+{% set gap = step > 6 ? 2 : 0.5 %}
+{% set order = [['handled', 'text-success'], ['retrying', 'text-warning'], ['failed', 'text-danger'], ['skipped', 'text-secondary']] %}
+{% set format = series.unit in ['5min', 'hour'] ? 'H:i' : 'd.m.' %}
+{% set tip_format = series.unit in ['5min', 'hour'] ? 'Y-m-d H:i (\\U\\T\\CP)' : 'Y-m-d' %}
+<figure class="mb-0">
+    <div class="d-flex justify-content-between small text-body-secondary mb-1">
+        <span>{{ 'throughput.axis_max'|trans({'%count%': series.maximum()}) }}</span>
+        <span>{{ ('unit.' ~ series.unit)|trans }}</span>
+    </div>
+    <svg viewBox="0 0 {{ width }} {{ height }}" width="100%" height="160" preserveAspectRatio="none" role="img" aria-label="{{ 'throughput.aria'|trans({'%count%': count}) }}" class="d-block">
+        <line x1="0" y1="{{ height / 2 }}" x2="{{ width }}" y2="{{ height / 2 }}" stroke="currentColor" class="text-body-tertiary" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+        <line x1="0" y1="{{ height - 0.5 }}" x2="{{ width }}" y2="{{ height - 0.5 }}" stroke="currentColor" class="text-body-secondary" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        {% for bucket in buckets %}
+            {% set x = loop.index0 * step %}
+            {% set label = bucket.localStart|date(tip_format, series.timezone) %}
+            {% set tip %}{{ label }} - {% for item in order %}{{ ('outcome.' ~ item[0])|trans }}: {{ bucket.counts[item[0]] ?? 0 }}{{ loop.last ? '' : ', ' }}{% endfor %}{% endset %}
+            {% if can_list %}<a href="{{ path('vivace_messenger_insight_execution_list', filter_query|filter((v, k) => k != 'period' and k != 'from' and k != 'until')|merge({from: bucket.start|mi_utc, until: bucket.end|mi_utc})) }}">{% endif %}
+            <g>
+                <title>{{ tip }}</title>
+                <rect x="{{ x|round(2) }}" y="0" width="{{ step|round(2) }}" height="{{ height }}" fill="transparent"/>
+                {% set y = height %}
+                {% for item in order %}
+                    {% set value = bucket.counts[item[0]] ?? 0 %}
+                    {% if value > 0 %}
+                        {% set h = max(value / maximum * (height - 4), 1.5) %}
+                        {% set y = y - h %}
+                        <rect x="{{ (x + gap / 2)|round(2) }}" y="{{ y|round(2) }}" width="{{ (step - gap)|round(2) }}" height="{{ h|round(2) }}" fill="currentColor" class="{{ item[1] }}"/>
+                    {% endif %}
+                {% endfor %}
+            </g>
+            {% if can_list %}</a>{% endif %}
+        {% endfor %}
+    </svg>
+    {#- axis: evenly spaced buckets (first and last included); on narrow screens only the first, middle and last -#}
+    {% set marks = count > 1 ? min(7, count) : 1 %}
+    <div class="d-flex justify-content-between small text-body-secondary mt-1">
+        {% for k in 0..(marks - 1) %}
+            {% set index = marks > 1 ? ((k * (count - 1)) / (marks - 1))|round : 0 %}
+            {% set keep = k == 0 or k == marks - 1 or k == (marks // 2) %}
+            {% if count > 0 %}<span class="{{ keep ? '' : 'd-none d-md-inline' }}">{{ buckets[index].localStart|date(format, series.timezone) }}</span>{% endif %}
+        {% endfor %}
+    </div>
+    <figcaption class="d-flex flex-wrap gap-3 small text-body-secondary mt-2">
+        {% for item in order %}
+            <span><i class="fas fa-square {{ item[1] }}" aria-hidden="true"></i> {{ ('outcome.' ~ item[0])|trans }}</span>
+        {% endfor %}
+    </figcaption>
+</figure>

@@ -1,0 +1,14 @@
+{#-
+    State of a fragment for the indicator in its card header (hidden) and, only without any value, the visible notice
+    "not available" (never an implicit zero). Variables: snapshot (Snapshot|null), or state/time/reason.
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% set state = snapshot is defined and snapshot ? snapshot.state : state|default('fresh') %}
+{% set time = snapshot is defined and snapshot ? snapshot.computedAt : time|default(null) %}
+{% set reason = snapshot is defined and snapshot ? snapshot.reason : reason|default(null) %}
+{% set label = time ? time|date('H:i:s', mi_timezone()) : 'now'|date('H:i:s', mi_timezone()) %}
+<span class="d-none" data-mi-meta data-mi-state="{{ state }}" data-mi-time="{{ label }}"
+      data-mi-title="{{ state == 'stale' ? 'freshness.stale'|trans({'%time%': label}) ~ (reason ? ' - ' ~ mi_label('snapshot.reason.', reason) : '') : (state == 'unavailable' ? 'snapshot.unavailable'|trans : 'freshness.fresh'|trans({'%time%': label})) }}"></span>
+{% if state == 'unavailable' %}
+    <div class="callout callout-warning mb-0" role="status"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ 'snapshot.unavailable'|trans }}{% if reason %} ({{ mi_label('snapshot.reason.', reason) }}){% endif %}</div>
+{% endif %}

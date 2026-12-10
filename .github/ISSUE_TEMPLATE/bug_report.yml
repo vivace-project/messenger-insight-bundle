@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as documented.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not report security problems here, see the [security policy](https://github.com/vivace-project/messenger-insight-bundle/security/policy).
+  - type: input
+    id: version
+    attributes:
+      label: Version of vivace-project/messenger-insight-bundle
+      placeholder: '0.9.0'
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Symfony and PHP version
+      placeholder: 'Symfony 8.2.1, PHP 8.4.2'
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Minimal steps, configuration or code. A small reproducer repository helps most.
+    validations:
+      required: true

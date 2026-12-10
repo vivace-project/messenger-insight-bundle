@@ -1,0 +1,29 @@
+{#-
+    Limit page of an export: the result is larger than the limit of the format; nothing was exported and
+    no audit entry exists. The explicit choice exports the newest rows up to the limit (marked in the file name and the
+    audit entry); otherwise back to the filter.
+-#}
+{% extends base_template %}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% block title %}{{ 'export.limit_title'|trans }}{% endblock %}
+
+{% block content %}
+    {% embed '@VivaceMessengerInsight/components/card.html.twig' with {title: 'export.limit_title'|trans} %}
+        {% trans_default_domain 'VivaceMessengerInsightBundle' %}
+        {% block body %}
+            {% import '@VivaceMessengerInsight/components/export.html.twig' as xp %}
+            <form method="post" action="{{ target }}" id="mi-confirm">
+                <p>{{ 'export.limit_text'|trans({'%format%': ('export.format.' ~ format)|trans, '%limit%': limit|number_format(0, '.', "'")}) }}</p>
+                <p class="mb-0">{{ 'export.limit_choice'|trans({'%limit%': limit|number_format(0, '.', "'")}) }}</p>
+                <input type="hidden" name="_token" value="{{ csrf_token('vivace_messenger_insight_export') }}">
+                {{ xp.hidden(fields) }}
+            </form>
+        {% endblock %}
+        {% block footer %}
+            <div class="d-flex gap-2">
+                <button type="submit" form="mi-confirm" class="btn btn-primary"><i class="fas fa-download" aria-hidden="true"></i> {{ 'export.limit_submit'|trans({'%limit%': limit|number_format(0, '.', "'")}) }}</button>
+                <a class="btn btn-outline-secondary" href="{{ back }}">{{ 'export.limit_back'|trans }}</a>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

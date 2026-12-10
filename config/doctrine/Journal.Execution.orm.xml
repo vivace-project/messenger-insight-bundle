@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ORM read model only (read-only): rows are written by DBAL on the independent journal connection. messenger_execution. Indexes: the decided concept indexes only [tech-decisions/TD-094]; names are implementation drafts.
+     MySQL/MariaDB collation and DATETIME(3) are added by Vivace\MessengerInsightBundle\Doctrine\SchemaListener. -->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Vivace\MessengerInsightBundle\Journal\Execution" table="messenger_execution" read-only="true">
+        <unique-constraints>
+            <unique-constraint name="uniq_mi_execution_execution_id" columns="execution_id"/>
+        </unique-constraints>
+        <indexes>
+            <index name="idx_mi_execution_finished" columns="finished_at,id"/>
+            <index name="idx_mi_execution_trace" columns="trace_id,attempt"/>
+            <index name="idx_mi_execution_correlation" columns="correlation_id"/>
+            <index name="idx_mi_execution_message" columns="message_id"/>
+            <index name="idx_mi_execution_outcome" columns="outcome,finished_at"/>
+            <index name="idx_mi_execution_class" columns="message_class,finished_at"/>
+            <index name="idx_mi_execution_transport" columns="transport,finished_at"/>
+            <index name="idx_mi_execution_run" columns="schedule_run_id"/>
+            <index name="idx_mi_execution_keep" columns="schedule_name,schedule_task_id,schedule_triggered_at"/>
+            <!-- covering statistics index (proposal, measured necessity): key figures, groups and series over a window
+                 read this narrow index instead of the rows with their JSON and text columns [tech-decisions/TD-120] -->
+            <index name="idx_mi_execution_stats" columns="finished_at,outcome,message_class,transport,execution_mode,application_version,wait_ms,queue_latency_ms,run_ms,memory_peak"/>
+        </indexes>
+        <id name="id" type="bigint" column="id">
+            <generator strategy="IDENTITY"/>
+        </id>
+        <field name="executionId" column="execution_id" type="uuid"/>
+        <field name="traceId" column="trace_id" type="uuid"/>
+        <field name="attempt" column="attempt" type="integer" nullable="true"/>
+        <field name="messageId" column="message_id" type="string" length="64" nullable="true"/>
+        <field name="correlationId" column="correlation_id" type="string" length="64" nullable="true"/>
+        <field name="causationId" column="causation_id" type="string" length="64" nullable="true"/>
+        <field name="messageClass" column="message_class" type="string" length="255"/>
+        <field name="label" column="label" type="text" nullable="true"/>
+        <field name="tags" column="tags" type="json"/>
+        <field name="tagPath" column="tag_path" type="text"/>
+        <field name="bus" column="bus" type="string" length="64" nullable="true"/>
+        <field name="transport" column="transport" type="string" length="64" nullable="true"/>
+        <field name="executionMode" column="execution_mode" type="string" length="16" enum-type="Vivace\MessengerInsightBundle\Journal\ExecutionMode"/>
+        <field name="outcome" column="outcome" type="string" length="16" enum-type="Vivace\MessengerInsightBundle\Journal\Outcome"/>
+        <field name="skipReason" column="skip_reason" type="string" length="32" nullable="true"/>
+        <field name="dispatchedAt" column="dispatched_at" type="vivace_insight_datetime_ms" nullable="true"/>
+        <field name="queuedAt" column="queued_at" type="vivace_insight_datetime_ms" nullable="true"/>
+        <field name="availableAt" column="available_at" type="vivace_insight_datetime_ms" nullable="true"/>
+        <field name="receivedAt" column="received_at" type="vivace_insight_datetime_ms" nullable="true"/>
+        <field name="startedAt" column="started_at" type="vivace_insight_datetime_ms" nullable="true"/>
+        <field name="finishedAt" column="finished_at" type="vivace_insight_datetime_ms"/>
+        <field name="waitMs" column="wait_ms" type="bigint" nullable="true"/>
+        <field name="queueLatencyMs" column="queue_latency_ms" type="bigint" nullable="true"/>
+        <field name="runMs" column="run_ms" type="bigint" nullable="true"/>
+        <field name="memoryPeak" column="memory_peak" type="bigint" nullable="true"/>
+        <field name="workerId" column="worker_id" type="uuid" nullable="true"/>
+        <field name="worker" column="worker" type="string" length="128" nullable="true"/>
+        <field name="errorClass" column="error_class" type="string" length="255" nullable="true"/>
+        <field name="errorMessage" column="error_message" type="text" nullable="true"/>
+        <field name="errorDetails" column="error_details" type="json" nullable="true"/>
+        <field name="handlers" column="handlers" type="json"/>
+        <field name="payload" column="payload" type="json" nullable="true"/>
+        <field name="redeliveryCount" column="redelivery_count" type="integer" nullable="true"/>
+        <field name="applicationVersion" column="application_version" type="string" length="128" nullable="true"/>
+        <field name="scheduleRunId" column="schedule_run_id" type="uuid" nullable="true"/>
+        <field name="scheduleName" column="schedule_name" type="string" length="128" nullable="true"/>
+        <field name="scheduleTaskId" column="schedule_task_id" type="string" length="255" nullable="true"/>
+        <field name="scheduleTriggeredAt" column="schedule_triggered_at" type="vivace_insight_datetime_ms" nullable="true"/>
+        <field name="scheduleManual" column="schedule_manual" type="boolean"/>
+    </entity>
+</doctrine-mapping>

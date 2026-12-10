@@ -1,0 +1,7 @@
+{#- A reusable block on the same fragment templates and fragment routes as the own dashboard. -#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{% set titles = {kpis: 'kpi.title', workers: 'menu.workers', transports: 'menu.transports', failures: 'dashboard.failures'} %}
+{% set intervals = {kpis: 15, workers: 5, transports: 5, failures: 5} %}
+<div data-controller="vivace-messenger-insight-refresh">
+    {{ include('@VivaceMessengerInsight/partials/live_card.html.twig', {section: section, title: titles[section]|trans, interval: settings.refresh ? intervals[section] : 0, flush: section != 'kpis', snapshot: section in ['kpis', 'failures'] ? attribute(_context, section) : null, body: include('@VivaceMessengerInsight/fragment/' ~ section ~ '.html.twig')}) }}
+</div>

@@ -1,0 +1,63 @@
+{#-
+    Key figures of the last 24 hours (shared snapshot) and the native transport counts; boxes of equal height. Historical
+    figures are neutral; only a current problem is highlighted: messages waiting in a failure transport (concept 12.2).
+-#}
+{% trans_default_domain 'VivaceMessengerInsightBundle' %}
+{{ include('@VivaceMessengerInsight/partials/meta.html.twig', {snapshot: kpis}) }}
+{% set k = kpis.value %}
+<div class="row">
+    {% for box in [
+        ['kpi.handled', k ? k.handled : null, 'text-bg-success', 'fa-check', can_list ? path('vivace_messenger_insight_execution_list', {period: '24h', outcome: ['handled']}) : null],
+        ['kpi.failed', k ? k.failed : null, 'text-bg-secondary', 'fa-xmark', can_list ? path('vivace_messenger_insight_execution_list', {period: '24h', outcome: ['failed']}) : null],
+    ] %}
+        <div class="col-12 col-sm-6 col-xl-3 d-flex">
+            <div class="small-box {{ box[2] }} w-100 d-flex flex-column">
+                <div class="inner flex-grow-1"><h3>{{ box[1] is null ? '-' : box[1]|number_format(0, '.', "'") }}</h3><p class="mb-0">{{ box[0]|trans }}</p></div>
+                <i class="small-box-icon fas {{ box[3] }}" aria-hidden="true"></i>
+                {% if box[4] %}<a href="{{ box[4] }}" class="small-box-footer link-light link-underline-opacity-0">{{ 'kpi.show_executions'|trans }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% else %}<span class="small-box-footer">&nbsp;</span>{% endif %}
+            </div>
+        </div>
+    {% endfor %}
+    {% for kind in ['regular', 'failure'] %}
+        {% set sums = transports[kind] ?? [] %}
+        <div class="col-12 col-sm-6 col-xl-3 d-flex">
+            {% set waiting = kind == 'failure' and sums|length == 1 and sums[0].sum > 0 %}
+            <div class="small-box {{ kind == 'failure' ? (waiting ? 'text-bg-warning' : 'text-bg-secondary') : 'text-bg-primary' }} w-100 d-flex flex-column">
+                <div class="inner flex-grow-1">
+                    {#- different native count semantics are never added: then the box names it instead of a total -#}
+                    <h3>{{ sums|length == 1 ? sums[0].sum|number_format(0, '.', "'") : '-' }}</h3>
+                    <p class="mb-0">{{ ('kpi.' ~ kind ~ '_messages')|trans }}{% if sums|length > 1 %} <span class="d-block small">{{ 'kpi.mixed_semantics'|trans }}</span>{% endif %}</p>
+                </div>
+                <i class="small-box-icon fas {{ kind == 'failure' ? 'fa-triangle-exclamation' : 'fa-inbox' }}" aria-hidden="true"></i>
+                {% if transports.enabled %}
+                    <a href="{{ path('vivace_messenger_insight_transports') }}" class="small-box-footer link-light link-underline-opacity-0" title="{{ transports.without_count is not empty ? 'transport.without_count'|trans({'%names%': transports.without_count|join(', ')}) : '' }}">
+                        {{ 'kpi.show_transports'|trans }}{% if transports.without_count is not empty %} - {{ 'kpi.without_count'|trans({'%count%': transports.without_count|length}) }}{% endif %} <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                {% else %}<span class="small-box-footer">{{ 'transport.disabled_short'|trans }}</span>{% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+<div class="row">
+    {% set noAttempts = 'kpi.no_attempts'|trans %}
+    {% set boxes = [
+        ['kpi.completion_failure_rate', k ? k.completionFailureRate()|mi_rate : '-', 'fa-flag-checkered', 'text-bg-secondary', k ? 'F / (H + F): ' ~ (k.handled + k.failed > 0 ? k.failed ~ ' / ' ~ (k.handled + k.failed) : noAttempts) : '-'],
+        ['kpi.attempt_failure_rate', k ? k.attemptFailureRate()|mi_rate : '-', 'fa-percent', 'text-bg-secondary', k ? '(F + R) / N: ' ~ (k.attempts() > 0 ? (k.failed + k.retrying) ~ ' / ' ~ k.attempts() : noAttempts) : '-'],
+        ['kpi.retry_rate', k ? k.retryRate()|mi_rate : '-', 'fa-rotate', 'text-bg-info', k ? 'R / N: ' ~ (k.attempts() > 0 ? k.retrying ~ ' / ' ~ k.attempts() : noAttempts) : '-'],
+        ['kpi.queue_latency', k ? k.queueLatency.average|mi_duration : '-', 'fa-hourglass-half', 'text-bg-secondary', k ? 'kpi.samples'|trans({'%count%': k.queueLatency.samples|number_format(0, '.', "'")}) : '-'],
+        ['kpi.run', k ? k.run.average|mi_duration : '-', 'fa-stopwatch', 'text-bg-secondary', k ? 'kpi.samples'|trans({'%count%': k.run.samples|number_format(0, '.', "'")}) : '-'],
+    ] %}
+    {% for box in boxes %}
+        <div class="col-12 col-sm-6 col-lg d-flex">
+            <div class="info-box w-100">
+                <span class="info-box-icon {{ box[3] }} shadow-sm"><i class="fas {{ box[2] }}" aria-hidden="true"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text text-wrap">{{ box[0]|trans }}</span>
+                    <span class="info-box-number">{{ box[1] }}</span>
+                    <span class="small text-body-secondary text-truncate">{{ box[4] }}</span>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% if k and k.skipped > 0 %}<p class="small text-body-secondary">{{ 'kpi.skipped'|trans({'%count%': k.skipped|number_format(0, '.', "'")}) }}</p>{% endif %}
