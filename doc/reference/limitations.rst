@@ -7,39 +7,38 @@ design, its performance targets and the rules for running it in production.
 Compatibility
 -------------
 
-.. list-table::
-    :header-rows: 1
-    :widths: 22 40 38
-
-    * - Component
-      - Supported
-      - Notes
-    * - PHP
-      - 8.4.1 or higher
-      - tested on 8.4 and 8.5
-    * - Symfony
-      - 8.2 or higher, ``symfony/messenger`` 8.2.1 or higher
-      - Messenger, Lock, Cache and Console; Scheduler optional
-    * - Doctrine
-      - DBAL 4.3, ORM 3.8 and DoctrineBundle 3.1 or higher
-      - no DBAL 3
-    * - Journal database
-      - MySQL 8.4 LTS, MariaDB 10.11 or higher, each with ``pdo_mysql`` or
-        ``mysqli``
-      - SQLite for tests only; no PostgreSQL
-    * - Backend
-      - optional: ``vivace-project/admin-orm-bundle`` 1 and
-        ``vivace-project/adminlte-theme-bundle`` 1, StimulusBundle
-      - TwigBundle, SecurityBundle, KnpMenuBundle
-    * - Transports
-      - Doctrine, Redis, AMQP, in-memory and sync
-      - AMQP as retry target only with publisher confirms; no administrative
-        actions on in-memory and sync; other senders only when your
-        application declares them
-    * - Exports
-      - ``vivace-project/exporter`` 1, with the backend
-      - XLSX only with ``openspout/openspout`` 5 and ``ext-zip``; otherwise
-        CSV and JSON
++---------------------+------------------------------------------+------------------------------------+
+| Component           | Supported                                | Notes                              |
++=====================+==========================================+====================================+
+| PHP                 | 8.4.1 or higher                          | tested on 8.4 and 8.5              |
++---------------------+------------------------------------------+------------------------------------+
+| Symfony             | 8.2 or higher, ``symfony/messenger``     | Messenger, Lock, Cache and         |
+|                     | 8.2.1 or higher                          | Console; Scheduler optional        |
++---------------------+------------------------------------------+------------------------------------+
+| Doctrine            | DBAL 4.3, ORM 3.8 and DoctrineBundle 3.1 | no DBAL 3                          |
+|                     | or higher                                |                                    |
++---------------------+------------------------------------------+------------------------------------+
+| Journal database    | MySQL 8.4 LTS, MariaDB 10.11 or higher,  | SQLite for tests only; no          |
+|                     | each with ``pdo_mysql`` or ``mysqli``    | PostgreSQL                         |
++---------------------+------------------------------------------+------------------------------------+
+| Backend             | optional:                                | TwigBundle, SecurityBundle,        |
+|                     | ``vivace-project/admin-orm-bundle`` 1    | KnpMenuBundle                      |
+|                     | and                                      |                                    |
+|                     | ``vivace-project/adminlte-theme-bundle`` |                                    |
+|                     | 1, StimulusBundle                        |                                    |
++---------------------+------------------------------------------+------------------------------------+
+| Transports          | Doctrine, Redis, AMQP, in-memory and     | AMQP as retry target only with     |
+|                     | sync                                     | publisher confirms; no             |
+|                     |                                          | administrative actions on          |
+|                     |                                          | in-memory and sync; other senders  |
+|                     |                                          | only when your application         |
+|                     |                                          | declares them                      |
++---------------------+------------------------------------------+------------------------------------+
+| Exports             | ``vivace-project/exporter`` 1, with the  | XLSX only with                     |
+|                     | backend                                  | ``openspout/openspout`` 5 and      |
+|                     |                                          | ``ext-zip``; otherwise CSV and     |
+|                     |                                          | JSON                               |
++---------------------+------------------------------------------+------------------------------------+
 
 Known Limits
 ------------

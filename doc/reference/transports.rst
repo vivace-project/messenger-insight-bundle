@@ -85,36 +85,31 @@ The Interop Header Contract, Version 1
 
 On an ``interop`` transport, the bundle exchanges these headers:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 30 45 25
-
-    * - Header
-      - Content
-      - Direction
-    * - ``x-insight-trace-id``
-      - the trace id, a canonical lower-case UUID
-      - export; import with ``accept_headers``
-    * - ``x-insight-attempt``
-      - the last business attempt, 1 to 999999999
-      - export; import with ``accept_headers``
-    * - ``x-insight-dispatched-at``
-      - the dispatch time in Unix milliseconds
-      - export; import with ``accept_headers``
-    * - ``x-insight-queued-at``
-      - the send time in Unix milliseconds
-      - export; import with ``accept_headers``
-    * - ``x-insight-label``
-      - the redacted label, valid UTF-8, at most 500 characters and 2000
-        bytes
-      - ``export_labels``; ``import_labels``
-    * - ``x-insight-tags``
-      - the redacted tags as a JSON array of at most 10 tags of 64
-        characters, at most 1024 bytes
-      - ``export_tags``; ``import_tags``
-    * - ``x-insight-schedule-run-id``
-      - the run id of a scheduled message, without schedule or task names
-      - ``export_schedule_run_id``; never imported
++-------------------------------+------------------------------------------+-----------------------------+
+| Header                        | Content                                  | Direction                   |
++===============================+==========================================+=============================+
+| ``x-insight-trace-id``        | the trace id, a canonical lower-case     | export; import with         |
+|                               | UUID                                     | ``accept_headers``          |
++-------------------------------+------------------------------------------+-----------------------------+
+| ``x-insight-attempt``         | the last business attempt, 1 to          | export; import with         |
+|                               | 999999999                                | ``accept_headers``          |
++-------------------------------+------------------------------------------+-----------------------------+
+| ``x-insight-dispatched-at``   | the dispatch time in Unix milliseconds   | export; import with         |
+|                               |                                          | ``accept_headers``          |
++-------------------------------+------------------------------------------+-----------------------------+
+| ``x-insight-queued-at``       | the send time in Unix milliseconds       | export; import with         |
+|                               |                                          | ``accept_headers``          |
++-------------------------------+------------------------------------------+-----------------------------+
+| ``x-insight-label``           | the redacted label, valid UTF-8, at most | ``export_labels``;          |
+|                               | 500 characters and 2000 bytes            | ``import_labels``           |
++-------------------------------+------------------------------------------+-----------------------------+
+| ``x-insight-tags``            | the redacted tags as a JSON array of at  | ``export_tags``;            |
+|                               | most 10 tags of 64 characters, at most   | ``import_tags``             |
+|                               | 1024 bytes                               |                             |
++-------------------------------+------------------------------------------+-----------------------------+
+| ``x-insight-schedule-run-id`` | the run id of a scheduled message,       | ``export_schedule_run_id``; |
+|                               | without schedule or task names           | never imported              |
++-------------------------------+------------------------------------------+-----------------------------+
 
 The four technical headers are exported while tracking is active; their
 values are at most 64 bytes. Every other part of the exchange is off by

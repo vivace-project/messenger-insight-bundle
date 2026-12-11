@@ -18,40 +18,40 @@ query, action and export checks them on the server, on every request; a
 hidden button or a missing menu entry is no protection, and no value of a
 request counts as a proof of rights. Some functions need two roles:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 45 55
-
-    * - Role
-      - Allows
-    * - ``ROLE_MESSENGER_INSIGHT_VIEW``
-      - The dashboard, transports, workers, schedules and statistics, their
-        blocks and the statistics CSV; the search for the stored message of
-        a failed execution.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_LIST``
-      - The list of executions.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_VIEW``
-      - The detail of an execution.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_DELETE``
-      - Deleting executions.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_EXPORT``
-      - Exporting executions, together with the list role.
-    * - ``ROLE_MESSENGER_INSIGHT_PAYLOAD``
-      - The stored payload in the detail, together with the detail role; the
-        live payload of a transport message, together with the view role.
-    * - ``ROLE_MESSENGER_INSIGHT_RETRY``, ``ROLE_MESSENGER_INSIGHT_REMOVE``
-      - Retrying and removing transport messages, together with the view
-        role.
-    * - ``ROLE_MESSENGER_INSIGHT_PAUSE``, ``ROLE_MESSENGER_INSIGHT_TRIGGER``
-      - Pausing and resuming, and triggering tasks, together with the view
-        role.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_LIST``,
-        ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_VIEW``
-      - The audit list and the detail of an audit entry.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_EXPORT``
-      - Exporting the audit, together with the audit list role.
-    * - ``ROLE_MESSENGER_INSIGHT_ADMIN``
-      - All roles above.
++---------------------------------------------------+-----------------------------------------------------+
+| Role                                              | Allows                                              |
++===================================================+=====================================================+
+| ``ROLE_MESSENGER_INSIGHT_VIEW``                   | The dashboard, transports, workers, schedules and   |
+|                                                   | statistics, their blocks and the statistics CSV;    |
+|                                                   | the search for the stored message of a failed       |
+|                                                   | execution.                                          |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_LIST``   | The list of executions.                             |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_VIEW``   | The detail of an execution.                         |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_DELETE`` | Deleting executions.                                |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_EXPORT`` | Exporting executions, together with the list role.  |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_PAYLOAD``                | The stored payload in the detail, together with the |
+|                                                   | detail role; the live payload of a transport        |
+|                                                   | message, together with the view role.               |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_RETRY``,                 | Retrying and removing transport messages, together  |
+| ``ROLE_MESSENGER_INSIGHT_REMOVE``                 | with the view role.                                 |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_PAUSE``,                 | Pausing and resuming, and triggering tasks,         |
+| ``ROLE_MESSENGER_INSIGHT_TRIGGER``                | together with the view role.                        |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_LIST``,      | The audit list and the detail of an audit entry.    |
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_VIEW``       |                                                     |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_EXPORT``     | Exporting the audit, together with the audit list   |
+|                                                   | role.                                               |
++---------------------------------------------------+-----------------------------------------------------+
+| ``ROLE_MESSENGER_INSIGHT_ADMIN``                  | All roles above.                                    |
++---------------------------------------------------+-----------------------------------------------------+
 
 The bundle adds ``ROLE_MESSENGER_INSIGHT_ADMIN`` with all other roles to the
 role hierarchy of your application, unless you set

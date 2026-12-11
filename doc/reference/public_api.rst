@@ -36,30 +36,30 @@ The attributes in ``Vivace\MessengerInsightBundle\Attribute`` apply to a
 message class, the stamps in ``Vivace\MessengerInsightBundle\Stamp`` to one
 dispatch. :doc:`Tracking </reference/tracking>` explains them:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 45 55
-
-    * - Attribute or stamp
-      - Purpose
-    * - ``#[Tracked]``, ``TrackedStamp``
-      - Track the message; with ``sync: true`` also when it is handled
-        synchronously
-    * - ``#[Untracked]``, ``UntrackedStamp``
-      - Do not track it; with ``onlyWithoutHandler: true`` only when it has
-        no handler
-    * - ``#[Label]``, ``LabelStamp``
-      - Its label
-    * - ``#[Tags]``, ``TagsStamp``
-      - Its tags
-    * - ``#[CapturePayload]``, ``CapturePayloadStamp``
-      - Capture its payload, or never with ``false``
-    * - ``#[CaptureHandlerResults]``, ``CaptureHandlerResultsStamp``
-      - Capture its handler results, or never with ``false``
-    * - ``ScheduleTaskIdStamp``
-      - The explicit id of a scheduler task
-    * - ``TraceStamp``
-      - The trace of the message; the bundle adds it, you can read it
++-------------------------------------------+-----------------------------------------------------+
+| Attribute or stamp                        | Purpose                                             |
++===========================================+=====================================================+
+| ``#[Tracked]``, ``TrackedStamp``          | Track the message; with ``sync: true`` also when it |
+|                                           | is handled synchronously                            |
++-------------------------------------------+-----------------------------------------------------+
+| ``#[Untracked]``, ``UntrackedStamp``      | Do not track it; with ``onlyWithoutHandler: true``  |
+|                                           | only when it has no handler                         |
++-------------------------------------------+-----------------------------------------------------+
+| ``#[Label]``, ``LabelStamp``              | Its label                                           |
++-------------------------------------------+-----------------------------------------------------+
+| ``#[Tags]``, ``TagsStamp``                | Its tags                                            |
++-------------------------------------------+-----------------------------------------------------+
+| ``#[CapturePayload]``,                    | Capture its payload, or never with ``false``        |
+| ``CapturePayloadStamp``                   |                                                     |
++-------------------------------------------+-----------------------------------------------------+
+| ``#[CaptureHandlerResults]``,             | Capture its handler results, or never with          |
+| ``CaptureHandlerResultsStamp``            | ``false``                                           |
++-------------------------------------------+-----------------------------------------------------+
+| ``ScheduleTaskIdStamp``                   | The explicit id of a scheduler task                 |
++-------------------------------------------+-----------------------------------------------------+
+| ``TraceStamp``                            | The trace of the message; the bundle adds it, you   |
+|                                           | can read it                                         |
++-------------------------------------------+-----------------------------------------------------+
 
 Every stamp of the bundle implements
 ``Vivace\MessengerInsightBundle\Stamp\InsightStampInterface``. No stamp of the
@@ -134,55 +134,56 @@ The read services never return payloads, handler results or error details
 in lists. The filters of the backend, its expensive filters and their period
 limits apply to them as well (see :doc:`The Backend </reference/backend>`).
 
-.. list-table::
-    :header-rows: 1
-    :widths: 35 65
-
-    * - Class
-      - Purpose
-    * - ``Read\ExecutionRepository``
-      - ``list(ExecutionFilter, ?cursor, limit)``: a page of executions
-        (``ExecutionPage``) with a keyset cursor, 1 to 500 rows;
-        ``latest()``; ``find(executionId, ReadAccess)``: the detail, with
-        the payload only for ``ReadAccess::withPayload()``; ``related()``:
-        at most 200 related executions with a flag when there are more;
-        ``countUpTo()``; ``exportRows()``: the export projection in keyset
-        batches.
-    * - ``Read\ExecutionFilter``
-      - The validated filter of lists, statistics and exports.
-        ``fromQuery(array, now, zone)`` builds it from request parameters;
-        an invalid value throws ``InvalidFilter`` with the field and the
-        reason.
-    * - ``Read\AuditLog``
-      - The audit list with exact filters and a keyset cursor;
-        ``find(actionId)`` with the bounded details; ``countUpTo()``;
-        ``exportRows()``.
-    * - ``Audit\AuditRepository``
-      - ``find(actionId)`` and ``latest(limit)`` through the ORM, read only.
-    * - ``Statistics\StatisticsProvider``
-      - ``kpis()``, ``series()`` and ``groups()`` from the journal, with the
-        filter of the list; root-tag groups for at most 24 hours.
-    * - ``Statistics\StatisticsSnapshots``
-      - The same figures through the shared snapshots: a time to live,
-        recomputation by one process at a time, and the states out of date
-        and unavailable.
-    * - ``Worker\WorkerRegistry``
-      - ``list(limit)``: the observed workers with the state of the registry
-        (``ok``, ``incomplete``, ``index_missing`` or ``unavailable``).
-    * - ``Transport\QueueInspector``
-      - ``transports()``; ``transport()`` (a ``TransportInfo`` with its
-        capabilities); ``count()`` (a ``CountResult``; only the state ``ok``
-        carries a number); ``list()``; ``find()``; ``payload()``;
-        ``findFailures(traceId)``.
-    * - ``Flow\FlowResolver``
-      - ``forExecution()`` and ``forCorrelation()``: the bounded flow of
-        correlation and causation.
-    * - ``Scheduling\ScheduleInspector``
-      - Schedules, tasks, effective task ids and next regular dates; it
-        never calls message factories.
-    * - ``Scheduling\ScheduleHistoryProvider``
-      - The observed runs of a schedule or task from the journal; their
-        completeness is unknown.
++----------------------------------------+--------------------------------------------------------------+
+| Class                                  | Purpose                                                      |
++========================================+==============================================================+
+| ``Read\ExecutionRepository``           | ``list(ExecutionFilter, ?cursor, limit)``: a page of         |
+|                                        | executions (``ExecutionPage``) with a keyset cursor, 1 to    |
+|                                        | 500 rows; ``latest()``; ``find(executionId, ReadAccess)``:   |
+|                                        | the detail, with the payload only for                        |
+|                                        | ``ReadAccess::withPayload()``; ``related()``: at most 200    |
+|                                        | related executions with a flag when there are more;          |
+|                                        | ``countUpTo()``; ``exportRows()``: the export projection in  |
+|                                        | keyset batches.                                              |
++----------------------------------------+--------------------------------------------------------------+
+| ``Read\ExecutionFilter``               | The validated filter of lists, statistics and exports.       |
+|                                        | ``fromQuery(array, now, zone)`` builds it from request       |
+|                                        | parameters; an invalid value throws ``InvalidFilter`` with   |
+|                                        | the field and the reason.                                    |
++----------------------------------------+--------------------------------------------------------------+
+| ``Read\AuditLog``                      | The audit list with exact filters and a keyset cursor;       |
+|                                        | ``find(actionId)`` with the bounded details;                 |
+|                                        | ``countUpTo()``; ``exportRows()``.                           |
++----------------------------------------+--------------------------------------------------------------+
+| ``Audit\AuditRepository``              | ``find(actionId)`` and ``latest(limit)`` through the ORM,    |
+|                                        | read only.                                                   |
++----------------------------------------+--------------------------------------------------------------+
+| ``Statistics\StatisticsProvider``      | ``kpis()``, ``series()`` and ``groups()`` from the journal,  |
+|                                        | with the filter of the list; root-tag groups for at most 24  |
+|                                        | hours.                                                       |
++----------------------------------------+--------------------------------------------------------------+
+| ``Statistics\StatisticsSnapshots``     | The same figures through the shared snapshots: a time to     |
+|                                        | live, recomputation by one process at a time, and the states |
+|                                        | out of date and unavailable.                                 |
++----------------------------------------+--------------------------------------------------------------+
+| ``Worker\WorkerRegistry``              | ``list(limit)``: the observed workers with the state of the  |
+|                                        | registry (``ok``, ``incomplete``, ``index_missing`` or       |
+|                                        | ``unavailable``).                                            |
++----------------------------------------+--------------------------------------------------------------+
+| ``Transport\QueueInspector``           | ``transports()``; ``transport()`` (a ``TransportInfo`` with  |
+|                                        | its capabilities); ``count()`` (a ``CountResult``; only the  |
+|                                        | state ``ok`` carries a number); ``list()``; ``find()``;      |
+|                                        | ``payload()``; ``findFailures(traceId)``.                    |
++----------------------------------------+--------------------------------------------------------------+
+| ``Flow\FlowResolver``                  | ``forExecution()`` and ``forCorrelation()``: the bounded     |
+|                                        | flow of correlation and causation.                           |
++----------------------------------------+--------------------------------------------------------------+
+| ``Scheduling\ScheduleInspector``       | Schedules, tasks, effective task ids and next regular dates; |
+|                                        | it never calls message factories.                            |
++----------------------------------------+--------------------------------------------------------------+
+| ``Scheduling\ScheduleHistoryProvider`` | The observed runs of a schedule or task from the journal;    |
+|                                        | their completeness is unknown.                               |
++----------------------------------------+--------------------------------------------------------------+
 
 All class names are relative to ``Vivace\MessengerInsightBundle\``.
 
@@ -193,36 +194,30 @@ The action services perform the administrative actions with the same rules
 as the backend and the commands: capability check, lock with a recheck, a
 durable audit entry before the change, and a typed result.
 
-.. list-table::
-    :header-rows: 1
-    :widths: 35 65
-
-    * - Class
-      - Purpose
-    * - ``Action\MessageActions``
-      - ``retry()``, ``remove()``, ``retryBatch()``, ``removeBatch()`` and
-        ``capability()`` for stored transport messages.
-    * - ``Action\ExecutionDeletion``
-      - ``delete()`` and ``deleteBatch()`` (at most 100) of executions in the
-        journal.
-    * - ``Scheduling\PauseManager``
-      - ``pause()``, ``resume()``, ``resumeAll()``, ``orphanPauses()``,
-        ``resumeOrphans()`` and ``capability()``.
-    * - ``Scheduling\TaskTrigger``
-      - ``trigger()`` of a task: at most 100 messages; when the task
-        generates more, nothing is sent.
-    * - ``Retention\JournalPruner``
-      - ``prune(PruneRequest, ActionContext): PruneResult``: the retention
-        and manual pruning (see
-        :doc:`Retention and Pruning </reference/retention>`).
-    * - ``Export\JournalExport``
-      - ``startExecutions(ExecutionFilter, ExportFormat, ActionContext,
-        acceptLimit)`` and ``startAudit(...)`` return an ``ExportRun`` whose
-        ``writeTo(target)`` streams the file; a refusal throws
-        ``ExportRefused`` with its reason.
-    * - ``Export\StatisticsExport``
-      - ``write(GroupTable, target, sort)``: the CSV of a group table, without
-        audit entry.
++----------------------------------+--------------------------------------------------------------------------------+
+| Class                            | Purpose                                                                        |
++==================================+================================================================================+
+| ``Action\MessageActions``        | ``retry()``, ``remove()``, ``retryBatch()``, ``removeBatch()`` and             |
+|                                  | ``capability()`` for stored transport messages.                                |
++----------------------------------+--------------------------------------------------------------------------------+
+| ``Action\ExecutionDeletion``     | ``delete()`` and ``deleteBatch()`` (at most 100) of executions in the journal. |
++----------------------------------+--------------------------------------------------------------------------------+
+| ``Scheduling\PauseManager``      | ``pause()``, ``resume()``, ``resumeAll()``, ``orphanPauses()``,                |
+|                                  | ``resumeOrphans()`` and ``capability()``.                                      |
++----------------------------------+--------------------------------------------------------------------------------+
+| ``Scheduling\TaskTrigger``       | ``trigger()`` of a task: at most 100 messages; when the task generates more,   |
+|                                  | nothing is sent.                                                               |
++----------------------------------+--------------------------------------------------------------------------------+
+| ``Retention\JournalPruner``      | ``prune(PruneRequest, ActionContext): PruneResult``: the retention and manual  |
+|                                  | pruning (see :doc:`Retention and Pruning </reference/retention>`).             |
++----------------------------------+--------------------------------------------------------------------------------+
+| ``Export\JournalExport``         | ``startExecutions(ExecutionFilter, ExportFormat, ActionContext, acceptLimit)`` |
+|                                  | and ``startAudit(...)`` return an ``ExportRun`` whose ``writeTo(target)``      |
+|                                  | streams the file; a refusal throws ``ExportRefused`` with its reason.          |
++----------------------------------+--------------------------------------------------------------------------------+
+| ``Export\StatisticsExport``      | ``write(GroupTable, target, sort)``: the CSV of a group table, without audit   |
+|                                  | entry.                                                                         |
++----------------------------------+--------------------------------------------------------------------------------+
 
 The Action Context
 ~~~~~~~~~~~~~~~~~~
@@ -303,34 +298,34 @@ Events
 The bundle dispatches these events through the event dispatcher of your
 application. All are in the namespace ``Vivace\MessengerInsightBundle\Event``:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 35 65
-
-    * - Event
-      - Dispatched when
-    * - ``ExecutionRecordedEvent``
-      - An execution was stored in the journal; never before, and never when
-        the insert failed. Carries the ids, the class, the outcome, the mode,
-        transport, bus, label, tags, finish time, run time and error class.
-    * - ``MessageRetriedEvent``
-      - A manual retry succeeded: the copy was sent and the original removed.
-        A successful send is no successful handler.
-    * - ``MessageRemovedEvent``
-      - A remove succeeded, confirmed by a renewed read.
-    * - ``ScheduleTriggeredEvent``
-      - A manual trigger completed, with its status and the number of sent
-        messages. It is an event of the bundle, not a native scheduler event.
-    * - ``SchedulePausedEvent``
-      - A pause was created, updated or renewed.
-    * - ``ScheduleResumedEvent``
-      - A pause was removed, also in a batch or an orphan cleanup.
-    * - ``JournalPrunedEvent``
-      - A prune run completed; not for a dry run or a refusal.
-    * - ``AdministrativeActionCompletedEvent``
-      - Any audited administrative operation completed, a single action or a
-        batch, with its status, reason, audit status and
-        ``duplicatePossible``. Not for refusals before the audit entry.
++----------------------------------------+--------------------------------------------------------------+
+| Event                                  | Dispatched when                                              |
++========================================+==============================================================+
+| ``ExecutionRecordedEvent``             | An execution was stored in the journal; never before, and    |
+|                                        | never when the insert failed. Carries the ids, the class,    |
+|                                        | the outcome, the mode, transport, bus, label, tags, finish   |
+|                                        | time, run time and error class.                              |
++----------------------------------------+--------------------------------------------------------------+
+| ``MessageRetriedEvent``                | A manual retry succeeded: the copy was sent and the original |
+|                                        | removed. A successful send is no successful handler.         |
++----------------------------------------+--------------------------------------------------------------+
+| ``MessageRemovedEvent``                | A remove succeeded, confirmed by a renewed read.             |
++----------------------------------------+--------------------------------------------------------------+
+| ``ScheduleTriggeredEvent``             | A manual trigger completed, with its status and the number   |
+|                                        | of sent messages. It is an event of the bundle, not a native |
+|                                        | scheduler event.                                             |
++----------------------------------------+--------------------------------------------------------------+
+| ``SchedulePausedEvent``                | A pause was created, updated or renewed.                     |
++----------------------------------------+--------------------------------------------------------------+
+| ``ScheduleResumedEvent``               | A pause was removed, also in a batch or an orphan cleanup.   |
++----------------------------------------+--------------------------------------------------------------+
+| ``JournalPrunedEvent``                 | A prune run completed; not for a dry run or a refusal.       |
++----------------------------------------+--------------------------------------------------------------+
+| ``AdministrativeActionCompletedEvent`` | Any audited administrative operation completed, a single     |
+|                                        | action or a batch, with its status, reason, audit status and |
+|                                        | ``duplicatePossible``. Not for refusals before the audit     |
+|                                        | entry.                                                       |
++----------------------------------------+--------------------------------------------------------------+
 
 The events are best effort. An exception of a listener is caught and
 logged; it changes neither a confirmed result nor a completed audit entry,

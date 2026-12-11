@@ -150,28 +150,24 @@ Cache and Lock
 The bundle keeps its runtime data in Symfony Cache pools and coordinates its
 processes with Symfony Lock. On a single host, the defaults work:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 34 33 33
-
-    * - Purpose
-      - Default
-      - Several hosts
-    * - Report channel of ``messenger:consume --concurrency``
-        (``tracking.report_cache_pool``)
-      - ``cache.messenger_insight.reports``, a filesystem pool
-      - a pool that every worker and its executors reach, for example Redis
-    * - Worker registry (``workers.cache_pool``)
-      - ``cache.messenger_insight.workers``, based on ``cache.app``
-      - a shared pool, with the same ``framework.cache.prefix_seed`` on
-        every host
-    * - Statistics snapshots
-      - ``cache.messenger_insight.snapshots``, based on ``cache.app``
-      - a shared pool
-    * - Locks (``locking.store``)
-      - the lock resource ``default`` of the framework
-      - a shared store; ``FlockStore`` and ``SemaphoreStore`` lock on one host
-        only
++-------------------------------------+----------------------------------------+---------------------------------+
+| Purpose                             | Default                                | Several hosts                   |
++=====================================+========================================+=================================+
+| Report channel of                   | ``cache.messenger_insight.reports``, a | a pool that every worker and    |
+| ``messenger:consume --concurrency`` | filesystem pool                        | its executors reach, for        |
+| (``tracking.report_cache_pool``)    |                                        | example Redis                   |
++-------------------------------------+----------------------------------------+---------------------------------+
+| Worker registry                     | ``cache.messenger_insight.workers``,   | a shared pool, with the same    |
+| (``workers.cache_pool``)            | based on ``cache.app``                 | ``framework.cache.prefix_seed`` |
+|                                     |                                        | on every host                   |
++-------------------------------------+----------------------------------------+---------------------------------+
+| Statistics snapshots                | ``cache.messenger_insight.snapshots``, | a shared pool                   |
+|                                     | based on ``cache.app``                 |                                 |
++-------------------------------------+----------------------------------------+---------------------------------+
+| Locks (``locking.store``)           | the lock resource ``default`` of the   | a shared store; ``FlockStore``  |
+|                                     | framework                              | and ``SemaphoreStore`` lock on  |
+|                                     |                                        | one host only                   |
++-------------------------------------+----------------------------------------+---------------------------------+
 
 Retry, remove, pause, resume, trigger and prune need a usable lock store. With an expiring store, such as Redis or a
 database, every transport involved in a retry or remove needs a declared

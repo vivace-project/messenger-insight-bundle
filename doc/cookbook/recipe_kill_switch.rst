@@ -73,40 +73,39 @@ Partial Switches
 Often you only want to switch off a part. All these options are static as
 well: rebuild the container and restart the workers after a change.
 
-.. list-table::
-    :header-rows: 1
-    :widths: 40 60
-
-    * - Option
-      - Effect
-    * - ``tracking.async: false``
-      - Worker processing is no longer recorded by default. Message classes
-        with ``#[Tracked]`` are still recorded.
-    * - ``#[Untracked]``, ``UntrackedStamp``, ``tracking.exclude``
-      - Single message classes, interfaces or dispatches are not recorded.
-        ``#[Untracked(onlyWithoutHandler: true)]`` excludes a class only when
-        Messenger found no handler for it.
-    * - ``tracking.capture_payload: false``,
-        ``tracking.capture_handler_results: false``
-      - No payloads and no handler results are stored (the default).
-    * - ``workers.enabled: false``
-      - No worker monitoring and no worker registry; the worker page and
-        block disappear.
-    * - ``transports.enabled: false``
-      - No transport inspection, no retry and remove, and no manual scheduler
-        triggers. The stamp policies of the transports stay active.
-    * - ``scheduler.enabled: false``
-      - The scheduler integration of the bundle is off: no run ids, no
-        pauses, no triggers. Your native scheduler runs unchanged, and stored
-        pauses are no longer enforced.
-    * - ``scheduler.trigger.enabled: false``
-      - Only the manual triggers are off.
-    * - ``admin.enabled: false``
-      - No backend. Tracking, the journal and the console commands keep
-        working.
-    * - ``mailer.enabled: false``
-      - Mails sent through Messenger get no label and no ``mail`` tag from
-        the bundle.
++---------------------------------------------+---------------------------------------------------------+
+| Option                                      | Effect                                                  |
++=============================================+=========================================================+
+| ``tracking.async: false``                   | Worker processing is no longer recorded by default.     |
+|                                             | Message classes with ``#[Tracked]`` are still recorded. |
++---------------------------------------------+---------------------------------------------------------+
+| ``#[Untracked]``, ``UntrackedStamp``,       | Single message classes, interfaces or dispatches are    |
+| ``tracking.exclude``                        | not recorded.                                           |
+|                                             | ``#[Untracked(onlyWithoutHandler: true)]`` excludes a   |
+|                                             | class only when Messenger found no handler for it.      |
++---------------------------------------------+---------------------------------------------------------+
+| ``tracking.capture_payload: false``,        | No payloads and no handler results are stored (the      |
+| ``tracking.capture_handler_results: false`` | default).                                               |
++---------------------------------------------+---------------------------------------------------------+
+| ``workers.enabled: false``                  | No worker monitoring and no worker registry; the worker |
+|                                             | page and block disappear.                               |
++---------------------------------------------+---------------------------------------------------------+
+| ``transports.enabled: false``               | No transport inspection, no retry and remove, and no    |
+|                                             | manual scheduler triggers. The stamp policies of the    |
+|                                             | transports stay active.                                 |
++---------------------------------------------+---------------------------------------------------------+
+| ``scheduler.enabled: false``                | The scheduler integration of the bundle is off: no run  |
+|                                             | ids, no pauses, no triggers. Your native scheduler runs |
+|                                             | unchanged, and stored pauses are no longer enforced.    |
++---------------------------------------------+---------------------------------------------------------+
+| ``scheduler.trigger.enabled: false``        | Only the manual triggers are off.                       |
++---------------------------------------------+---------------------------------------------------------+
+| ``admin.enabled: false``                    | No backend. Tracking, the journal and the console       |
+|                                             | commands keep working.                                  |
++---------------------------------------------+---------------------------------------------------------+
+| ``mailer.enabled: false``                   | Mails sent through Messenger get no label and no        |
+|                                             | ``mail`` tag from the bundle.                           |
++---------------------------------------------+---------------------------------------------------------+
 
 You rarely need a switch because of a journal outage. The journal writes are
 bounded by time budgets (``journal.timeouts``), and the circuit breaker

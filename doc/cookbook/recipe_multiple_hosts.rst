@@ -19,25 +19,24 @@ recipe shares the rest.
 What Must Be Shared
 -------------------
 
-.. list-table::
-    :header-rows: 1
-    :widths: 35 65
-
-    * - Resource
-      - Who uses it
-    * - ``cache.messenger_insight.workers`` (``workers.cache_pool``)
-      - Every consuming process writes its entry; the backend, the blocks and
-        the live view read all of them.
-    * - ``cache.messenger_insight.snapshots``
-      - Every process that shows statistics: the dashboard, the statistics
-        page, the blocks and the live view.
-    * - the lock store (``locking.store``)
-      - The administrative actions, pause, resume, trigger, prune, the index
-        of the worker registry and the recomputation of the statistics.
-    * - ``cache.messenger_insight.reports`` (``tracking.report_cache_pool``)
-      - Only a worker started with ``--concurrency`` and its executors. They
-        always run on the same host, so a filesystem pool works when they
-        share its directory; a shared pool works as well.
++---------------------------------------+--------------------------------------------------------------+
+| Resource                              | Who uses it                                                  |
++=======================================+==============================================================+
+| ``cache.messenger_insight.workers``   | Every consuming process writes its entry; the backend, the   |
+| (``workers.cache_pool``)              | blocks and the live view read all of them.                   |
++---------------------------------------+--------------------------------------------------------------+
+| ``cache.messenger_insight.snapshots`` | Every process that shows statistics: the dashboard, the      |
+|                                       | statistics page, the blocks and the live view.               |
++---------------------------------------+--------------------------------------------------------------+
+| the lock store (``locking.store``)    | The administrative actions, pause, resume, trigger, prune,   |
+|                                       | the index of the worker registry and the recomputation of    |
+|                                       | the statistics.                                              |
++---------------------------------------+--------------------------------------------------------------+
+| ``cache.messenger_insight.reports``   | Only a worker started with ``--concurrency`` and its         |
+| (``tracking.report_cache_pool``)      | executors. They always run on the same host, so a filesystem |
+|                                       | pool works when they share its directory; a shared pool      |
+|                                       | works as well.                                               |
++---------------------------------------+--------------------------------------------------------------+
 
 Sharing the Cache Pools
 -----------------------

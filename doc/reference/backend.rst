@@ -135,26 +135,18 @@ its computation time; an unavailable one says so.
 Exports
 -------
 
-.. list-table::
-    :header-rows: 1
-    :widths: 22 24 34 20
-
-    * - Export
-      - Formats
-      - Role
-      - Audit
-    * - Executions (the filtered list)
-      - CSV, JSON, XLSX
-      - ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_EXPORT`` and the list role
-      - one entry ``execution_export``
-    * - Audit (the filtered list)
-      - CSV, JSON
-      - ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_EXPORT`` and the audit list role
-      - one entry ``audit_export``
-    * - Statistics (a group table)
-      - CSV
-      - ``ROLE_MESSENGER_INSIGHT_VIEW``
-      - none (aggregates only)
++---------------------+----------------------+---------------------------------------------------+----------------------+
+| Export              | Formats              | Role                                              | Audit                |
++=====================+======================+===================================================+======================+
+| Executions (the     | CSV, JSON, XLSX      | ``ROLE_MESSENGER_INSIGHT_ADMIN_EXECUTION_EXPORT`` | one entry            |
+| filtered list)      |                      | and the list role                                 | ``execution_export`` |
++---------------------+----------------------+---------------------------------------------------+----------------------+
+| Audit (the filtered | CSV, JSON            | ``ROLE_MESSENGER_INSIGHT_ADMIN_AUDIT_EXPORT`` and | one entry            |
+| list)               |                      | the audit list role                               | ``audit_export``     |
++---------------------+----------------------+---------------------------------------------------+----------------------+
+| Statistics (a group | CSV                  | ``ROLE_MESSENGER_INSIGHT_VIEW``                   | none (aggregates     |
+| table)              |                      |                                                   | only)                |
++---------------------+----------------------+---------------------------------------------------+----------------------+
 
 XLSX needs the package ``openspout/openspout`` 5 and the PHP extension
 ``zip``. Without them the backend offers CSV and JSON only, refuses an XLSX

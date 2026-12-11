@@ -16,34 +16,23 @@ Retention
 Without options, the command deletes what is older than the configured
 retention:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 50 15 35
-
-    * - Data
-      - Default
-      - Option
-    * - ``handled`` executions
-      - 14 days
-      - ``retention.handled``
-    * - ``retrying`` executions
-      - 30 days
-      - ``retention.retrying``
-    * - ``failed`` executions
-      - 90 days
-      - ``retention.failed``
-    * - ``skipped`` executions (inbox duplicates, paused runs)
-      - 7 days
-      - ``retention.skipped``
-    * - audit entries
-      - 365 days
-      - ``retention.audit``
-    * - newest runs kept per scheduler task
-      - 10
-      - ``retention.keep_per_task``
-    * - minimum age of the last run of an orphaned task
-      - 30 days
-      - ``retention.orphan_min_age``
++--------------------------------------------------------+----------+------------------------------+
+| Data                                                   | Default  | Option                       |
++========================================================+==========+==============================+
+| ``handled`` executions                                 | 14 days  | ``retention.handled``        |
++--------------------------------------------------------+----------+------------------------------+
+| ``retrying`` executions                                | 30 days  | ``retention.retrying``       |
++--------------------------------------------------------+----------+------------------------------+
+| ``failed`` executions                                  | 90 days  | ``retention.failed``         |
++--------------------------------------------------------+----------+------------------------------+
+| ``skipped`` executions (inbox duplicates, paused runs) | 7 days   | ``retention.skipped``        |
++--------------------------------------------------------+----------+------------------------------+
+| audit entries                                          | 365 days | ``retention.audit``          |
++--------------------------------------------------------+----------+------------------------------+
+| newest runs kept per scheduler task                    | 10       | ``retention.keep_per_task``  |
++--------------------------------------------------------+----------+------------------------------+
+| minimum age of the last run of an orphaned task        | 30 days  | ``retention.orphan_min_age`` |
++--------------------------------------------------------+----------+------------------------------+
 
 .. code-block:: yaml
 

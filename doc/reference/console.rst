@@ -140,137 +140,135 @@ the ``checks`` (each with ``area``, ``id``, ``status``, ``message`` and
 The Checks
 ~~~~~~~~~~
 
-.. list-table::
-    :header-rows: 1
-    :widths: 28 72
-
-    * - Check
-      - What it verifies; what a FAIL or WARN means
-    * - ``platform.php``, ``platform.symfony``
-      - The PHP and Symfony versions. FAIL: older than required.
-    * - ``platform.packages``
-      - The required packages, with their versions. FAIL: a package is
-        missing. The packages of the backend are optional.
-    * - ``platform.extensions``
-      - The PHP extensions ``json``, ``mbstring`` and ``ctype``. FAIL: one is
-        missing.
-    * - ``platform.optional_extensions``
-      - ``amqp`` and ``redis`` for the configured transports, ``pcntl`` for
-        the live view. WARN: one is missing.
-    * - ``platform.bundle``
-      - The bundle is registered in the kernel. FAIL: it is not.
-    * - ``platform.backend``
-      - The bundles of the backend: VivaceAdminBundle, VivaceBlockBundle,
-        VivaceAdminORMBundle, the theme bundle, StimulusBundle,
-        TwigBundle and SecurityBundle. FAIL: one is missing (without
-        StimulusBundle, the layout of the admin fails). SKIP: the backend is
-        disabled or not installed.
-    * - ``journal.connection``
-      - The journal database is reachable. FAIL: it is not.
-    * - ``journal.separate``
-      - The journal uses its own connection. FAIL: it uses the business
-        connection, so journal writes would join business transactions.
-    * - ``journal.tables``
-      - The three tables exist. FAIL: generate and run the migration.
-    * - ``journal.mapping``
-      - The Doctrine mapping of the three tables is loaded. FAIL: it is
-        incomplete. WARN: the entity manager is not available, so mapping
-        and schema were not compared.
-    * - ``journal.schema``
-      - Column types, millisecond precision, collations and nullability match
-        the mapping. FAIL: the physical schema deviates; nothing is changed.
-    * - ``journal.indexes``
-      - Every mapped index exists, including ``idx_mi_execution_stats``.
-        FAIL: an index is missing.
-    * - ``tracking.status``, ``tracking.integration``
-      - The tracking defaults; the integration diagnostics are available.
-    * - ``tracking.identity_stamps``
-      - The native identity stamps. WARN: they are off, so flows and the
-        detection of inbox duplicates are limited.
-    * - ``tracking.inbox``
-      - Inbox duplicates are recorded as skipped executions. WARN: the native
-        inbox has an unknown structure. SKIP: no inbox.
-    * - ``tracking.outbox``
-      - The outbox transports are recognized. SKIP: no outbox.
-    * - ``cache.reports``, ``cache.snapshots``, ``cache.workers``
-      - The report, snapshot and worker pools: a temporary item is written,
-        read and deleted (it expires after 60 seconds anyway). FAIL: the pool
-        is missing, cannot be written or read, or lives in the memory of one
-        process. WARN: the report pool is local to the host, or the pool is
-        database-backed and was not probed, because it may create its table
-        on the first write.
-    * - ``lock.store``
-      - The class of the lock store: none, process-local, host-local, shared
-        and expiring, or shared and not expiring. FAIL: no store, or one that
-        does not lock across processes; the administrative actions, pause,
-        trigger and prune are disabled. WARN: it locks on this host only.
-    * - ``lock.probe``
-      - A temporary lock is acquired, confirmed and released. FAIL: the store
-        fails. WARN: a database-backed store is not probed.
-    * - ``lock.budgets``
-      - Only for expiring stores. FAIL: the time budget of one journal step
-        is not below ``locking.lease``, so pause, trigger and prune are
-        disabled. WARN: transports without ``operation_timeout``, on which
-        retry and remove are disabled.
-    * - ``transports.guard``
-      - Every message bus carries the sender guard. WARN: buses without it
-        are not used for administrative actions.
-    * - ``transports.<name>``
-      - Per transport: it can be created; its category, failure transport and
-        aliases. FAIL: it cannot be created. WARN: administrative
-        capabilities are disabled, with their reasons.
-    * - ``serializer.<name>``
-      - Per transport: the stamp policy and the serializer. With a known
-        serializer, a probe message is encoded and decoded in memory with the
-        serializer chain of the transport. WARN: the serializer is unknown to
-        the bundle, or the round trip failed or changed the message.
-    * - ``serializer.mixed_trust``
-      - WARN: ``interop`` transports accept headers differently; keep
-        producers of different trust on separate transports.
-    * - ``serializer.type_names``
-      - Message classes with ``#[AsMessage(serializedTypeName: ...)]`` are
-        registered for decoding by the Symfony serializer (loaded by the
-        container as resources). FAIL: such a class is routed to a transport
-        that decodes with the Symfony serializer or the ``InteropSerializer``:
-        it can be sent but not decoded. WARN: the serializer is unknown, or
-        the class is only handled. Only explicitly routed and handled classes
-        are checked, not routes by wildcard, interface or parent class; the
-        PHP serializer decodes by class name.
-    * - ``scheduler.status``
-      - SKIP: the integration is disabled, ``symfony/scheduler`` is not
-        installed or the native scheduler is not active. FAIL: the scheduler could not be
-        inspected.
-    * - ``scheduler.<schedule>``
-      - Per schedule: the provider resolves, the receiver is recognized, the
-        task ids are valid and unambiguous, no pauses of missing tasks. FAIL:
-        the provider failed. WARN: no receiver recognized (for example a DSN
-        resolved only at runtime), or one of the other limits.
-    * - ``scheduler.pauses``
-      - The pause store is readable and pause and resume are available. FAIL:
-        it cannot be read. WARN: pause and resume are disabled.
-    * - ``scheduler.trigger``
-      - Manual triggers are available. WARN: they are not, with the reason.
-        SKIP: they are switched off (``scheduler.trigger.enabled: false`` or
-        ``transports.enabled: false``).
-    * - ``scheduler.routing``
-      - Explains where scheduled runs and manual triggers process the
-        messages of a task, from ``scheduler.use_messenger_routing`` and the
-        trigger settings (see :ref:`Routing of scheduled runs and manual
-        triggers <scheduler-routing>`). PASS: the option is ``true`` or
-        ``false``. WARN: it is not set (Symfony 8.2 reports a deprecation and
-        changes the default in 9.0) or cannot be determined.
-    * - ``scheduler.cron``
-      - FAIL: cron triggers are used but ``dragonmantank/cron-expression`` is
-        missing.
-    * - ``scheduler.exclusions``
-      - WARN: entries of ``scheduler.trigger.excluded_tasks`` match no task.
-    * - ``operations.kill_switch``
-      - WARN: the bundle is disabled; nothing is tracked, the privacy
-        boundaries of the transports stay active.
-    * - ``operations.retention``, ``operations.exports``
-      - The retention and the export limits, and whether XLSX is offered (it
-        needs ``openspout/openspout`` and ``ext-zip``). The exports need
-        ``vivace-project/exporter``, which the backend installs.
++----------------------------------+----------------------------------------------------------------------------+
+| Check                            | What it verifies; what a FAIL or WARN means                                |
++==================================+============================================================================+
+| ``platform.php``,                | The PHP and Symfony versions. FAIL: older than required.                   |
+| ``platform.symfony``             |                                                                            |
++----------------------------------+----------------------------------------------------------------------------+
+| ``platform.packages``            | The required packages, with their versions. FAIL: a package is missing.    |
+|                                  | The packages of the backend are optional.                                  |
++----------------------------------+----------------------------------------------------------------------------+
+| ``platform.extensions``          | The PHP extensions ``json``, ``mbstring`` and ``ctype``. FAIL: one is      |
+|                                  | missing.                                                                   |
++----------------------------------+----------------------------------------------------------------------------+
+| ``platform.optional_extensions`` | ``amqp`` and ``redis`` for the configured transports, ``pcntl`` for the    |
+|                                  | live view. WARN: one is missing.                                           |
++----------------------------------+----------------------------------------------------------------------------+
+| ``platform.bundle``              | The bundle is registered in the kernel. FAIL: it is not.                   |
++----------------------------------+----------------------------------------------------------------------------+
+| ``platform.backend``             | The bundles of the backend: VivaceAdminBundle, VivaceBlockBundle,          |
+|                                  | VivaceAdminORMBundle, the theme bundle, StimulusBundle, TwigBundle and     |
+|                                  | SecurityBundle. FAIL: one is missing (without StimulusBundle, the layout   |
+|                                  | of the admin fails). SKIP: the backend is disabled or not installed.       |
++----------------------------------+----------------------------------------------------------------------------+
+| ``journal.connection``           | The journal database is reachable. FAIL: it is not.                        |
++----------------------------------+----------------------------------------------------------------------------+
+| ``journal.separate``             | The journal uses its own connection. FAIL: it uses the business            |
+|                                  | connection, so journal writes would join business transactions.            |
++----------------------------------+----------------------------------------------------------------------------+
+| ``journal.tables``               | The three tables exist. FAIL: generate and run the migration.              |
++----------------------------------+----------------------------------------------------------------------------+
+| ``journal.mapping``              | The Doctrine mapping of the three tables is loaded. FAIL: it is            |
+|                                  | incomplete. WARN: the entity manager is not available, so mapping and      |
+|                                  | schema were not compared.                                                  |
++----------------------------------+----------------------------------------------------------------------------+
+| ``journal.schema``               | Column types, millisecond precision, collations and nullability match the  |
+|                                  | mapping. FAIL: the physical schema deviates; nothing is changed.           |
++----------------------------------+----------------------------------------------------------------------------+
+| ``journal.indexes``              | Every mapped index exists, including ``idx_mi_execution_stats``. FAIL: an  |
+|                                  | index is missing.                                                          |
++----------------------------------+----------------------------------------------------------------------------+
+| ``tracking.status``,             | The tracking defaults; the integration diagnostics are available.          |
+| ``tracking.integration``         |                                                                            |
++----------------------------------+----------------------------------------------------------------------------+
+| ``tracking.identity_stamps``     | The native identity stamps. WARN: they are off, so flows and the detection |
+|                                  | of inbox duplicates are limited.                                           |
++----------------------------------+----------------------------------------------------------------------------+
+| ``tracking.inbox``               | Inbox duplicates are recorded as skipped executions. WARN: the native      |
+|                                  | inbox has an unknown structure. SKIP: no inbox.                            |
++----------------------------------+----------------------------------------------------------------------------+
+| ``tracking.outbox``              | The outbox transports are recognized. SKIP: no outbox.                     |
++----------------------------------+----------------------------------------------------------------------------+
+| ``cache.reports``,               | The report, snapshot and worker pools: a temporary item is written, read   |
+| ``cache.snapshots``,             | and deleted (it expires after 60 seconds anyway). FAIL: the pool is        |
+| ``cache.workers``                | missing, cannot be written or read, or lives in the memory of one process. |
+|                                  | WARN: the report pool is local to the host, or the pool is database-backed |
+|                                  | and was not probed, because it may create its table on the first write.    |
++----------------------------------+----------------------------------------------------------------------------+
+| ``lock.store``                   | The class of the lock store: none, process-local, host-local, shared and   |
+|                                  | expiring, or shared and not expiring. FAIL: no store, or one that does not |
+|                                  | lock across processes; the administrative actions, pause, trigger and      |
+|                                  | prune are disabled. WARN: it locks on this host only.                      |
++----------------------------------+----------------------------------------------------------------------------+
+| ``lock.probe``                   | A temporary lock is acquired, confirmed and released. FAIL: the store      |
+|                                  | fails. WARN: a database-backed store is not probed.                        |
++----------------------------------+----------------------------------------------------------------------------+
+| ``lock.budgets``                 | Only for expiring stores. FAIL: the time budget of one journal step is not |
+|                                  | below ``locking.lease``, so pause, trigger and prune are disabled. WARN:   |
+|                                  | transports without ``operation_timeout``, on which retry and remove are    |
+|                                  | disabled.                                                                  |
++----------------------------------+----------------------------------------------------------------------------+
+| ``transports.guard``             | Every message bus carries the sender guard. WARN: buses without it are not |
+|                                  | used for administrative actions.                                           |
++----------------------------------+----------------------------------------------------------------------------+
+| ``transports.<name>``            | Per transport: it can be created; its category, failure transport and      |
+|                                  | aliases. FAIL: it cannot be created. WARN: administrative capabilities are |
+|                                  | disabled, with their reasons.                                              |
++----------------------------------+----------------------------------------------------------------------------+
+| ``serializer.<name>``            | Per transport: the stamp policy and the serializer. With a known           |
+|                                  | serializer, a probe message is encoded and decoded in memory with the      |
+|                                  | serializer chain of the transport. WARN: the serializer is unknown to the  |
+|                                  | bundle, or the round trip failed or changed the message.                   |
++----------------------------------+----------------------------------------------------------------------------+
+| ``serializer.mixed_trust``       | WARN: ``interop`` transports accept headers differently; keep producers of |
+|                                  | different trust on separate transports.                                    |
++----------------------------------+----------------------------------------------------------------------------+
+| ``serializer.type_names``        | Message classes with ``#[AsMessage(serializedTypeName: ...)]`` are         |
+|                                  | registered for decoding by the Symfony serializer (loaded by the container |
+|                                  | as resources). FAIL: such a class is routed to a transport that decodes    |
+|                                  | with the Symfony serializer or the ``InteropSerializer``: it can be sent   |
+|                                  | but not decoded. WARN: the serializer is unknown, or the class is only     |
+|                                  | handled. Only explicitly routed and handled classes are checked, not       |
+|                                  | routes by wildcard, interface or parent class; the PHP serializer decodes  |
+|                                  | by class name.                                                             |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.status``             | SKIP: the integration is disabled, ``symfony/scheduler`` is not installed  |
+|                                  | or the native scheduler is not active. FAIL: the scheduler could not be    |
+|                                  | inspected.                                                                 |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.<schedule>``         | Per schedule: the provider resolves, the receiver is recognized, the task  |
+|                                  | ids are valid and unambiguous, no pauses of missing tasks. FAIL: the       |
+|                                  | provider failed. WARN: no receiver recognized (for example a DSN resolved  |
+|                                  | only at runtime), or one of the other limits.                              |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.pauses``             | The pause store is readable and pause and resume are available. FAIL: it   |
+|                                  | cannot be read. WARN: pause and resume are disabled.                       |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.trigger``            | Manual triggers are available. WARN: they are not, with the reason. SKIP:  |
+|                                  | they are switched off (``scheduler.trigger.enabled: false`` or             |
+|                                  | ``transports.enabled: false``).                                            |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.routing``            | Explains where scheduled runs and manual triggers process the messages of  |
+|                                  | a task, from ``scheduler.use_messenger_routing`` and the trigger settings  |
+|                                  | (see                                                                       |
+|                                  | :ref:`Routing of scheduled runs and manual triggers <scheduler-routing>`). |
+|                                  | PASS: the option is ``true`` or ``false``. WARN: it is not set (Symfony    |
+|                                  | 8.2 reports a deprecation and changes the default in 9.0) or cannot be     |
+|                                  | determined.                                                                |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.cron``               | FAIL: cron triggers are used but ``dragonmantank/cron-expression`` is      |
+|                                  | missing.                                                                   |
++----------------------------------+----------------------------------------------------------------------------+
+| ``scheduler.exclusions``         | WARN: entries of ``scheduler.trigger.excluded_tasks`` match no task.       |
++----------------------------------+----------------------------------------------------------------------------+
+| ``operations.kill_switch``       | WARN: the bundle is disabled; nothing is tracked, the privacy boundaries   |
+|                                  | of the transports stay active.                                             |
++----------------------------------+----------------------------------------------------------------------------+
+| ``operations.retention``,        | The retention and the export limits, and whether XLSX is offered (it needs |
+| ``operations.exports``           | ``openspout/openspout`` and ``ext-zip``). The exports need                 |
+|                                  | ``vivace-project/exporter``, which the backend installs.                   |
++----------------------------------+----------------------------------------------------------------------------+
 
 With the kill switch, the checks ``journal.status``, ``tracking.status``,
 ``cache.status``, ``lock.status``, ``transports.status``,

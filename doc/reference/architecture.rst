@@ -185,45 +185,47 @@ The Capture Points
 
 Tracking uses these native capture points:
 
-.. list-table::
-    :header-rows: 1
-    :widths: 35 65
-
-    * - Capture point
-      - What happens
-    * - ``DispatchMiddleware``, the outer Insight middleware of every bus
-      - Adds the ``TraceStamp`` at the original dispatch, opens a dispatch
-        frame with a snapshot of the transaction levels of your Doctrine
-        connections, claims a received delivery for the executing process and
-        finishes synchronous executions after the whole stack, including the
-        commit. A dispatch that is only routed to a transport creates no
-        execution.
-    * - ``SendMessageToTransportsEvent``
-      - Redacts and validates ``LabelStamp`` and ``TagsStamp`` before every
-        send. Adds the ``EnqueueStamp`` with the queue time for direct sends
-        and outbox relays, not when a message is only stored in an outbox.
-    * - ``WorkerMessageReceivedEvent``
-      - Creates the delivery context in the receiving process: receive time,
-        transport, worker and the tracking decision. No execution yet.
-    * - ``TrackingMiddleware``, after ``send_message``, ``inbox`` and
-        ``chain``, before ``handle_message``
-      - Opens the execution: execution id (UUIDv7), attempt, label and tags,
-        queue times and, if enabled, the captured payload.
-    * - ``HandlerStartingEvent``, ``HandlerSuccessEvent``,
-        ``HandlerFailureEvent``
-      - Per handler: start and end, monotonic run time, indicative memory
-        delta, error class and, if enabled, the handler result. The first
-        handler start sets ``started_at``.
-    * - ``WorkerMessageFailedEvent``, before the native retry listener
-      - Adds the ``AttemptStamp`` when an exception lost the envelope of the
-        attempt, and the ``EnqueueStamp`` of the coming retry.
-    * - ``WorkerMessageFailedEvent``, after the native retry and failure
-        forwarding
-      - Records ``retrying`` or ``failed``.
-    * - ``WorkerMessageHandledEvent``, after the native listeners
-      - Records ``handled``, or ``skipped`` for an inbox duplicate.
-    * - ``SyncMessageFailedEvent``
-      - Records the retry decision of a ``sync://`` transport.
++----------------------------------+--------------------------------------------------------------+
+| Capture point                    | What happens                                                 |
++==================================+==============================================================+
+| ``DispatchMiddleware``, the      | Adds the ``TraceStamp`` at the original dispatch, opens a    |
+| outer Insight middleware of      | dispatch frame with a snapshot of the transaction levels of  |
+| every bus                        | your Doctrine connections, claims a received delivery for    |
+|                                  | the executing process and finishes synchronous executions    |
+|                                  | after the whole stack, including the commit. A dispatch that |
+|                                  | is only routed to a transport creates no execution.          |
++----------------------------------+--------------------------------------------------------------+
+| ``SendMessageToTransportsEvent`` | Redacts and validates ``LabelStamp`` and ``TagsStamp``       |
+|                                  | before every send. Adds the ``EnqueueStamp`` with the queue  |
+|                                  | time for direct sends and outbox relays, not when a message  |
+|                                  | is only stored in an outbox.                                 |
++----------------------------------+--------------------------------------------------------------+
+| ``WorkerMessageReceivedEvent``   | Creates the delivery context in the receiving process:       |
+|                                  | receive time, transport, worker and the tracking decision.   |
+|                                  | No execution yet.                                            |
++----------------------------------+--------------------------------------------------------------+
+| ``TrackingMiddleware``, after    | Opens the execution: execution id (UUIDv7), attempt, label   |
+| ``send_message``, ``inbox`` and  | and tags, queue times and, if enabled, the captured payload. |
+| ``chain``, before                |                                                              |
+| ``handle_message``               |                                                              |
++----------------------------------+--------------------------------------------------------------+
+| ``HandlerStartingEvent``,        | Per handler: start and end, monotonic run time, indicative   |
+| ``HandlerSuccessEvent``,         | memory delta, error class and, if enabled, the handler       |
+| ``HandlerFailureEvent``          | result. The first handler start sets ``started_at``.         |
++----------------------------------+--------------------------------------------------------------+
+| ``WorkerMessageFailedEvent``,    | Adds the ``AttemptStamp`` when an exception lost the         |
+| before the native retry listener | envelope of the attempt, and the ``EnqueueStamp`` of the     |
+|                                  | coming retry.                                                |
++----------------------------------+--------------------------------------------------------------+
+| ``WorkerMessageFailedEvent``,    | Records ``retrying`` or ``failed``.                          |
+| after the native retry and       |                                                              |
+| failure forwarding               |                                                              |
++----------------------------------+--------------------------------------------------------------+
+| ``WorkerMessageHandledEvent``,   | Records ``handled``, or ``skipped`` for an inbox duplicate.  |
+| after the native listeners       |                                                              |
++----------------------------------+--------------------------------------------------------------+
+| ``SyncMessageFailedEvent``       | Records the retry decision of a ``sync://`` transport.       |
++----------------------------------+--------------------------------------------------------------+
 
 Only the order relative to the native listeners and middleware is part of the
 design; the listener priorities are internal.
@@ -459,26 +461,25 @@ Every stamp of the bundle implements
 ``Vivace\MessengerInsightBundle\Stamp\InsightStampInterface``. The transport
 policies and the defensive decoding recognize them by this interface.
 
-.. list-table::
-    :header-rows: 1
-    :widths: 40 25 35
-
-    * - Stamps
-      - Set by
-      - Transport
-    * - ``TraceStamp``, ``AttemptStamp``, ``EnqueueStamp``,
-        ``ManualRetryStamp``, ``ScheduleRunStamp``,
-        ``ImportedMetadataStamp``
-      - the bundle
-      - transportable
-    * - ``LabelStamp``, ``TagsStamp``, ``TrackedStamp``, ``UntrackedStamp``,
-        ``CapturePayloadStamp``, ``CaptureHandlerResultsStamp``,
-        ``ScheduleTaskIdStamp``
-      - your code
-      - transportable
-    * - the delivery, execution context and action stamps
-      - the bundle
-      - local, never sent
++--------------------------------------+------------------------+---------------------------------+
+| Stamps                               | Set by                 | Transport                       |
++======================================+========================+=================================+
+| ``TraceStamp``, ``AttemptStamp``,    | the bundle             | transportable                   |
+| ``EnqueueStamp``,                    |                        |                                 |
+| ``ManualRetryStamp``,                |                        |                                 |
+| ``ScheduleRunStamp``,                |                        |                                 |
+| ``ImportedMetadataStamp``            |                        |                                 |
++--------------------------------------+------------------------+---------------------------------+
+| ``LabelStamp``, ``TagsStamp``,       | your code              | transportable                   |
+| ``TrackedStamp``,                    |                        |                                 |
+| ``UntrackedStamp``,                  |                        |                                 |
+| ``CapturePayloadStamp``,             |                        |                                 |
+| ``CaptureHandlerResultsStamp``,      |                        |                                 |
+| ``ScheduleTaskIdStamp``              |                        |                                 |
++--------------------------------------+------------------------+---------------------------------+
+| the delivery, execution context and  | the bundle             | local, never sent               |
+| action stamps                        |                        |                                 |
++--------------------------------------+------------------------+---------------------------------+
 
 For the trace and the attempt, the last valid stamp counts; invalid values
 are ignored, never trusted. Labels, tags, tracking and capture stamps follow
